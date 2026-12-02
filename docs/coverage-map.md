@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 9. Other Lean work covers 0. Neither covers (the gap) 41. Total 50.
+Counts: Science in Lean covers 13. Other Lean work covers 0. Neither covers (the gap) 37. Total 50.
 
 ## Minerals and rocks (7)
 
@@ -23,10 +23,10 @@ Counts: Science in Lean covers 9. Other Lean work covers 0. Neither covers (the 
 |---|---|---|---|
 | 8 | Plate boundary types and motion | Science in Lean covers | richardsondx/lean-earth-science, Floor.lean landed file, PlateBoundary.movesApart, divergent proved true, convergent proved false |
 | 9 | Seafloor spreading age from distance | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, seafloorAge, seafloor_age_at_ridge, seafloor_age_example, seafloor_age_of_multiple, seafloor_age_double, seafloor_age_mono |
-| 10 | Subduction angle and trench position | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 11 | Continental drift fit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 12 | Hotspot track age order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 13 | Mountain building from collision | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 10 | Subduction angle and trench position | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, DipRegime, dipAngleDeg, slabDepth, trenchToDepthDist, dip_angle_chain, slab_depth_at_trench, steep_deeper_than_shallow, trench_position_by_dip |
+| 11 | Continental drift fit | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, Landmass, fitsWith, driftSeparation, south_america_fits_africa, fits_symmetric, no_self_fit, drift_separation_example |
+| 12 | Hotspot track age order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, HotspotIsland, islandDistanceKm, islandAgeMyr, hotspotTrack, island_distance_chain, island_age_chain, midway_oldest_and_farthest |
+| 13 | Mountain building from collision | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, TectonicSetting, crustThicknessKm, peakHeightM, buildsMountains, thickenedCrust, crust_thickness_chain, peak_height_chain, thickened_matches_collision |
 | 14 | Magnetic stripe symmetry | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
 ## Earth interior and earthquakes (8)
