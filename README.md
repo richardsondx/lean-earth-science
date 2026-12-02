@@ -6,6 +6,16 @@
 
 Earth science in Lean: checked definitions for layers, minerals, plates, and water flows.
 
+## Where it sits
+
+| **UPSTREAM** · [Mathlib](https://github.com/leanprover-community/mathlib4) ↑ |
+| --- |
+| Mathlib gives the base: analysis, geometry, and probability. This library builds on that base. |
+| **THIS PROGRAM** · [Science in Lean](https://github.com/richardsondx/science-in-lean) |
+| This library is one of the nine libraries of Science in Lean. The floor of earth science comes first. |
+| **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-climate-science](https://github.com/richardsondx/lean-climate-science) → · [lean-astronomy](https://github.com/richardsondx/lean-astronomy) → |
+| Physics in Lean, Physlib, and CSLib cover physics and computer science. Climate science builds on earth science. This library is separate from all of them. It builds the checked layer for layers, minerals, plates, and water flows. |
+
 ## Part of Science in Lean
 
 This project is part of [Science in Lean](https://github.com/richardsondx/science-in-lean). Science in Lean builds the Lean libraries that the sciences need. Lean checks every definition in the program.
