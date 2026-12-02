@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 5. Other Lean work covers 0. Neither covers (the gap) 45. Total 50.
+Counts: Science in Lean covers 9. Other Lean work covers 0. Neither covers (the gap) 41. Total 50.
 
 ## Minerals and rocks (7)
 
@@ -13,16 +13,16 @@ Counts: Science in Lean covers 5. Other Lean work covers 0. Neither covers (the 
 | 2 | Rock cycle transitions | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02, RockStage, canBecome, rock_cycle_loop, no_self_transition |
 | 3 | Igneous texture from cooling rate | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02, textureOf, isIntrusive, slow_cooling_coarse, coarse_iff_slow, textures_all_distinct |
 | 4 | Sediment grain size classes | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02, GrainClass, grainRank, classifyGrain, grain_order_chain, classify_sand, classify_boundary_two |
-| 5 | Metamorphic grade order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 6 | Crystal system count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 7 | Silicate structure classes | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 5 | Metamorphic grade order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, MetaRock, metaGrade, metaSequence, higherGrade, meta_grade_chain, meta_grade_bounds |
+| 6 | Crystal system count | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, CrystalSystem, symmetryRank, crystalSystems, crystal_system_count, symmetry_chain, symmetry_bounds |
+| 7 | Silicate structure classes | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, SilicateClass, sharedOxygensTimesTwo, polymerRank, silicateClasses, silicate_class_count, polymer_chain, shared_bounds |
 
 ## Plate tectonics (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 8 | Plate boundary types and motion | Science in Lean covers | richardsondx/lean-earth-science, Floor.lean landed file, PlateBoundary.movesApart, divergent proved true, convergent proved false |
-| 9 | Seafloor spreading age from distance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 9 | Seafloor spreading age from distance | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, seafloorAge, seafloor_age_at_ridge, seafloor_age_example, seafloor_age_of_multiple, seafloor_age_double, seafloor_age_mono |
 | 10 | Subduction angle and trench position | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 11 | Continental drift fit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 12 | Hotspot track age order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
