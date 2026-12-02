@@ -3,16 +3,16 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 1. Other Lean work covers 0. Neither covers (the gap) 49. Total 50.
+Counts: Science in Lean covers 5. Other Lean work covers 0. Neither covers (the gap) 45. Total 50.
 
 ## Minerals and rocks (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 1 | Mineral hardness order, Mohs scale | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 2 | Rock cycle transitions | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 3 | Igneous texture from cooling rate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 4 | Sediment grain size classes | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 1 | Mineral hardness order, Mohs scale | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02, mohsHardness, mohsScale, scratches, mohs_order_chain, mohs_hardness_bounds |
+| 2 | Rock cycle transitions | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02, RockStage, canBecome, rock_cycle_loop, no_self_transition |
+| 3 | Igneous texture from cooling rate | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02, textureOf, isIntrusive, slow_cooling_coarse, coarse_iff_slow, textures_all_distinct |
+| 4 | Sediment grain size classes | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02, GrainClass, grainRank, classifyGrain, grain_order_chain, classify_sand, classify_boundary_two |
 | 5 | Metamorphic grade order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 6 | Crystal system count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 7 | Silicate structure classes | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
