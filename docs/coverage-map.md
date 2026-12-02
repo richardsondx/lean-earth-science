@@ -1,0 +1,95 @@
+# Coverage map data: Earth science
+
+Date: 2 Dec 2026.
+Repo: richardsondx/lean-earth-science.
+Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
+Counts: Science in Lean covers 1. Other Lean work covers 0. Neither covers (the gap) 49. Total 50.
+
+## Minerals and rocks (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 1 | Mineral hardness order, Mohs scale | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 2 | Rock cycle transitions | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 3 | Igneous texture from cooling rate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 4 | Sediment grain size classes | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 5 | Metamorphic grade order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 6 | Crystal system count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 7 | Silicate structure classes | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Plate tectonics (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 8 | Plate boundary types and motion | Science in Lean covers | richardsondx/lean-earth-science, Floor.lean landed file, PlateBoundary.movesApart, divergent proved true, convergent proved false |
+| 9 | Seafloor spreading age from distance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 10 | Subduction angle and trench position | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 11 | Continental drift fit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 12 | Hotspot track age order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 13 | Mountain building from collision | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 14 | Magnetic stripe symmetry | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Earth interior and earthquakes (8)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 15 | Earth layer order and depth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 16 | Seismic wave shadow zones | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 17 | Earthquake magnitude energy step | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 18 | Fault slip types | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 19 | Tsunami speed from water depth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 20 | Isostasy balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 21 | Mantle convection cells | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 22 | Core heat flow share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Weathering, soils and rivers (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 23 | Weathering reaction of limestone | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 24 | Soil horizon order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 25 | River discharge from area and speed | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 26 | Flood recurrence interval | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 27 | Delta formation order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 28 | Groundwater flow direction, Darcy law | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 29 | Erosion rate from slope | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Oceans and atmosphere basics (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 30 | Ocean layer temperature order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 31 | Tide cycle timing | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 32 | Coriolis turn direction | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 33 | Ocean current gyre direction | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 34 | Salinity from evaporation balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 35 | Wave height from fetch | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 36 | Air pressure drop with height | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Glaciers, geologic time and dating (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 37 | Glacier mass balance sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 38 | Ice core layer counting | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 39 | Radiometric decay dating | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 40 | Half-life age equation | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 41 | Fossil succession order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 42 | Unconformity time gap | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 43 | Sea level from ice volume | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Hazards, maps and planets (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 44 | Landslide slope threshold | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 45 | Volcano explosivity index order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 46 | Remote sensing band ratio | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 47 | Map projection distortion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 48 | Contour line elevation rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 49 | Planetary crust types | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 50 | Impact crater scaling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Counting rule
+
+Rule: ours means a landed Science in Lean library states the bench task or a recorded schema form of that bench task's class. Other Lean means a named Lean project outside Science in Lean holds a library start for that bench domain. Neither means the rest. Each problem sits in exactly one set. Source: the bench is defined by Science in Lean for this field, from COVERAGE-EARTH-SCIENCE.md and standard textbook structure, 2 Dec 2026. There is no OpenRSI bench for this field, and no external bench is implied.

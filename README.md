@@ -16,6 +16,19 @@ Earth science in Lean: checked definitions for layers, minerals, plates, and wat
 | **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-climate-science](https://github.com/richardsondx/lean-climate-science) → · [lean-astronomy](https://github.com/richardsondx/lean-astronomy) → |
 | Physics in Lean, Physlib, and CSLib cover physics and computer science. Climate science builds on earth science. This library is separate from all of them. It builds the checked layer for layers, minerals, plates, and water flows. |
 
+## Coverage
+
+Earth science in Lean libraries: 1. This repo is the first library for this field in this program.
+
+The chart sorts the 50 bench problems for earth science, in 7 subfields. Each problem sits in exactly one set.
+
+- Earth science in Lean covers: 1 problem.
+- Other Lean work covers: 0 problems.
+- Neither covers (the gap): 49 problems.
+
+![Coverage chart: Earth science in Lean, other Lean work, and the gap](docs/coverage-chart.png)
+
+Rule: ours means a landed library in this repo states the bench task or a recorded form of that task's class. The bench is ours: no external bench exists for this field. Full list: docs/coverage-map.md.
 ## Part of Science in Lean
 
 This project is part of [Science in Lean](https://github.com/richardsondx/science-in-lean). Science in Lean builds the Lean libraries that the sciences need. Lean checks every definition in the program.
