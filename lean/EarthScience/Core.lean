@@ -531,4 +531,329 @@ theorem seafloor_age_mono (d₁ d₂ r : Nat) (h : d₁ ≤ d₂) :
   unfold seafloorAge
   exact Nat.div_le_div_right h
 
+/-! ## Problem 10: Subduction angle and trench position
+
+At a subduction zone one plate sinks below another, starting
+at the trench at the surface. The slab sinks at a dip angle:
+a shallow slab stays near the surface for a long horizontal
+distance, while a steep slab reaches the same depth close to
+the trench. The slope is recorded as a rise over run ratio:
+shallow slabs rise 1 kilometre of depth for 3 kilometres of
+horizontal travel, moderate slabs 1 for 1 (a 45 degree dip),
+and steep slabs 3 for 1. Depth at the trench itself is zero. -/
+
+inductive DipRegime where
+  | shallow | moderate | steep
+  deriving DecidableEq, Repr
+
+/-- Representative dip angle in degrees for each regime. -/
+def dipAngleDeg : DipRegime -> Nat
+  | .shallow => 20
+  | .moderate => 45
+  | .steep => 70
+
+/-- Numerator of the depth rise per horizontal run. -/
+def dipSlopeNum : DipRegime -> Nat
+  | .shallow => 1
+  | .moderate => 1
+  | .steep => 3
+
+/-- Denominator of the depth rise per horizontal run. -/
+def dipSlopeDen : DipRegime -> Nat
+  | .shallow => 3
+  | .moderate => 1
+  | .steep => 1
+
+/-- Depth of the slab, in kilometres, at a horizontal distance
+of `distKm` kilometres inland from the trench. -/
+def slabDepth (distKm : Nat) (r : DipRegime) : Nat :=
+  distKm * dipSlopeNum r / dipSlopeDen r
+
+/-- Horizontal distance from the trench, in kilometres, at
+which the slab reaches a depth of `depthKm` kilometres. -/
+def trenchToDepthDist (depthKm : Nat) (r : DipRegime) : Nat :=
+  depthKm * dipSlopeDen r / dipSlopeNum r
+
+/-- The dip angle rises strictly from shallow to steep. -/
+theorem dip_angle_chain :
+    dipAngleDeg .shallow < dipAngleDeg .moderate ∧
+    dipAngleDeg .moderate < dipAngleDeg .steep := by
+  decide
+
+/-- Every representative dip angle lies between 1 and 90
+degrees. -/
+theorem dip_angle_bounds (r : DipRegime) :
+    1 ≤ dipAngleDeg r ∧ dipAngleDeg r ≤ 90 := by
+  cases r <;> decide
+
+/-- At the trench the slab is at the surface: depth zero in
+every regime. -/
+theorem slab_depth_at_trench (r : DipRegime) : slabDepth 0 r = 0 := by
+  cases r <;> rfl
+
+/-- A moderate slab 100 kilometres from the trench is 100
+kilometres deep. -/
+theorem slab_depth_moderate_example : slabDepth 100 .moderate = 100 := rfl
+
+/-- A shallow slab 90 kilometres from the trench is only 30
+kilometres deep. -/
+theorem slab_depth_shallow_example : slabDepth 90 .shallow = 30 := rfl
+
+/-- A steep slab 30 kilometres from the trench is already 90
+kilometres deep. -/
+theorem slab_depth_steep_example : slabDepth 30 .steep = 90 := rfl
+
+/-- At the same distance from the trench, a steep slab is
+strictly deeper than a shallow slab. -/
+theorem steep_deeper_than_shallow :
+    slabDepth 90 .shallow < slabDepth 90 .steep := by
+  decide
+
+/-- A depth of 90 kilometres is reached 270 kilometres from
+the trench by a shallow slab, but only 30 kilometres from the
+trench by a steep slab: steeper dip means the same depth sits
+closer to the trench. -/
+theorem trench_position_by_dip :
+    trenchToDepthDist 90 .shallow = 270 ∧
+    trenchToDepthDist 90 .moderate = 90 ∧
+    trenchToDepthDist 90 .steep = 30 := by
+  decide
+
+/-! ## Problem 11: Continental drift fit
+
+The classic evidence for continental drift is the jigsaw fit
+of the continents: the east coast of South America fits the
+west coast of Africa, North America fits against Eurasia
+across the North Atlantic, and Australia fits against
+Antarctica. The fit relation is symmetric, and no continent
+fits against itself. Since breakup the continents have moved
+apart at a steady rate, so their present separation is the
+drift rate times the time since breakup, and it was zero at
+breakup itself. -/
+
+inductive Landmass where
+  | southAmerica | africa | northAmerica | eurasia
+  | australia | antarctica
+  deriving DecidableEq, Repr
+
+/-- True when the two coastlines fit together in the classic
+continental drift reconstruction. -/
+def fitsWith : Landmass -> Landmass -> Bool
+  | .southAmerica, .africa => true
+  | .africa, .southAmerica => true
+  | .northAmerica, .eurasia => true
+  | .eurasia, .northAmerica => true
+  | .australia, .antarctica => true
+  | .antarctica, .australia => true
+  | _, _ => false
+
+/-- Separation in kilometres after drifting at
+`rateKmPerMyr` kilometres per million years for `timeMyr`
+million years. -/
+def driftSeparation (timeMyr rateKmPerMyr : Nat) : Nat :=
+  timeMyr * rateKmPerMyr
+
+theorem south_america_fits_africa :
+    fitsWith .southAmerica .africa = true := rfl
+
+theorem north_america_fits_eurasia :
+    fitsWith .northAmerica .eurasia = true := rfl
+
+theorem australia_fits_antarctica :
+    fitsWith .australia .antarctica = true := rfl
+
+/-- South America does not fit against Australia in the
+classic reconstruction. -/
+theorem south_america_not_fits_australia :
+    fitsWith .southAmerica .australia = false := rfl
+
+/-- The fit relation is symmetric: if one coastline fits
+another, the second fits the first. -/
+theorem fits_symmetric (a b : Landmass) :
+    fitsWith a b = fitsWith b a := by
+  cases a <;> cases b <;> rfl
+
+/-- No continent fits against itself. -/
+theorem no_self_fit (a : Landmass) : fitsWith a a = false := by
+  cases a <;> rfl
+
+/-- At breakup the fitted continents were together:
+separation zero at time zero, at any drift rate. -/
+theorem separation_at_breakup (r : Nat) : driftSeparation 0 r = 0 := by
+  unfold driftSeparation
+  exact Nat.zero_mul r
+
+/-- At 25 kilometres per million years for 100 million years,
+two continents separate by 2500 kilometres, about the width
+of the South Atlantic at its narrowest classic fit. -/
+theorem drift_separation_example : driftSeparation 100 25 = 2500 := rfl
+
+/-- Doubling the time since breakup doubles the separation. -/
+theorem drift_separation_double (t r : Nat) :
+    driftSeparation (2 * t) r = 2 * driftSeparation t r := by
+  unfold driftSeparation
+  calc 2 * t * r = 2 * (t * r) := by rw [Nat.mul_assoc]
+
+/-! ## Problem 12: Hotspot track age order
+
+A hotspot stays fixed while the plate moves over it, leaving
+a track of volcanoes that grow older with distance from the
+hotspot. In the Hawaiian track the active island at the
+hotspot is youngest, and age rises steadily along the chain
+towards Midway, the oldest island named here. Distances are
+in kilometres from the hotspot and ages in millions of years,
+rounded to whole numbers. -/
+
+inductive HotspotIsland where
+  | hawaii | maui | oahu | kauai | midway
+  deriving DecidableEq, Repr
+
+/-- Distance from the hotspot, in kilometres. -/
+def islandDistanceKm : HotspotIsland -> Nat
+  | .hawaii => 0
+  | .maui => 120
+  | .oahu => 250
+  | .kauai => 450
+  | .midway => 2400
+
+/-- Age of the island, in millions of years. -/
+def islandAgeMyr : HotspotIsland -> Nat
+  | .hawaii => 0
+  | .maui => 1
+  | .oahu => 3
+  | .kauai => 5
+  | .midway => 28
+
+/-- The Hawaiian hotspot track, in track order from the
+hotspot outwards. -/
+def hotspotTrack : List HotspotIsland :=
+  [.hawaii, .maui, .oahu, .kauai, .midway]
+
+theorem hotspot_track_count : hotspotTrack.length = 5 := rfl
+
+theorem age_at_hotspot : islandAgeMyr .hawaii = 0 := rfl
+
+theorem distance_at_hotspot : islandDistanceKm .hawaii = 0 := rfl
+
+/-- Distance from the hotspot rises strictly along the
+track. -/
+theorem island_distance_chain :
+    islandDistanceKm .hawaii < islandDistanceKm .maui ∧
+    islandDistanceKm .maui < islandDistanceKm .oahu ∧
+    islandDistanceKm .oahu < islandDistanceKm .kauai ∧
+    islandDistanceKm .kauai < islandDistanceKm .midway := by
+  decide
+
+/-- Age rises strictly along the track, in the same order
+as distance: farther from the hotspot means older. -/
+theorem island_age_chain :
+    islandAgeMyr .hawaii < islandAgeMyr .maui ∧
+    islandAgeMyr .maui < islandAgeMyr .oahu ∧
+    islandAgeMyr .oahu < islandAgeMyr .kauai ∧
+    islandAgeMyr .kauai < islandAgeMyr .midway := by
+  decide
+
+/-- Midway is the oldest island named here and also the
+farthest from the hotspot. -/
+theorem midway_oldest_and_farthest :
+    islandAgeMyr .kauai < islandAgeMyr .midway ∧
+    islandDistanceKm .kauai < islandDistanceKm .midway := by
+  decide
+
+/-- Every island age named here lies between 0 and 28
+million years, and every distance between 0 and 2400
+kilometres. -/
+theorem island_bounds (i : HotspotIsland) :
+    islandAgeMyr i ≤ 28 ∧ islandDistanceKm i ≤ 2400 := by
+  cases i <;> decide
+
+/-! ## Problem 13: Mountain building from collision
+
+When two continents collide, neither plate subducts easily,
+so the crust crumples, thickens to about twice its normal
+thickness, and rises into the highest mountain ranges, like
+the Himalaya. Ocean continent collision builds a lower range
+above a subduction zone, and a passive margin, with no
+collision, builds no range at all. Normal crust is about 35
+kilometres thick; collisional thickening adds half the
+convergence distance on top of it in this simple model. -/
+
+inductive TectonicSetting where
+  | continentCollision | oceanContinentCollision | passiveMargin
+  deriving DecidableEq, Repr
+
+/-- Crustal thickness in kilometres for each setting. -/
+def crustThicknessKm : TectonicSetting -> Nat
+  | .continentCollision => 70
+  | .oceanContinentCollision => 45
+  | .passiveMargin => 35
+
+/-- Highest peak height in metres, rounded, for each
+setting. -/
+def peakHeightM : TectonicSetting -> Nat
+  | .continentCollision => 8000
+  | .oceanContinentCollision => 5000
+  | .passiveMargin => 1000
+
+/-- True when the setting builds a mountain range: its crust
+is thicker than normal passive margin crust. -/
+def buildsMountains (s : TectonicSetting) : Bool :=
+  35 < crustThicknessKm s
+
+/-- Crustal thickness after convergence: normal thickness
+plus half the convergence distance, all in kilometres. -/
+def thickenedCrust (normalKm convergenceKm : Nat) : Nat :=
+  normalKm + convergenceKm / 2
+
+theorem collision_thickest_crust :
+    crustThicknessKm .continentCollision = 70 := rfl
+
+/-- Crust is thickest under a continent continent collision,
+thinner under an ocean continent collision, and normal at a
+passive margin. -/
+theorem crust_thickness_chain :
+    crustThicknessKm .passiveMargin <
+      crustThicknessKm .oceanContinentCollision ∧
+    crustThicknessKm .oceanContinentCollision <
+      crustThicknessKm .continentCollision := by
+  decide
+
+/-- Peak heights follow the same order as crustal
+thickness. -/
+theorem peak_height_chain :
+    peakHeightM .passiveMargin <
+      peakHeightM .oceanContinentCollision ∧
+    peakHeightM .oceanContinentCollision <
+      peakHeightM .continentCollision := by
+  decide
+
+theorem collision_builds_mountains :
+    buildsMountains .continentCollision = true := rfl
+
+theorem passive_margin_no_mountains :
+    buildsMountains .passiveMargin = false := rfl
+
+/-- With no convergence there is no thickening: the crust
+keeps its normal thickness. -/
+theorem thickened_no_convergence (n : Nat) :
+    thickenedCrust n 0 = n := by
+  unfold thickenedCrust
+  exact Nat.add_zero n
+
+/-- Normal 35 kilometre crust converged by 70 kilometres
+thickens to 70 kilometres, the continent collision value. -/
+theorem thickened_example : thickenedCrust 35 70 = 70 := rfl
+
+/-- The thickened example matches the collision thickness
+in the table. -/
+theorem thickened_matches_collision :
+    thickenedCrust 35 70 =
+      crustThicknessKm .continentCollision := rfl
+
+/-- Every thickness named here lies between 35 and 70
+kilometres. -/
+theorem crust_thickness_bounds (s : TectonicSetting) :
+    35 ≤ crustThicknessKm s ∧ crustThicknessKm s ≤ 70 := by
+  cases s <;> decide
+
 end EarthScience.Core
