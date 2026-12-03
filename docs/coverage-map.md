@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 21. Other Lean work covers 0. Neither covers (the gap) 29. Total 50.
+Counts: Science in Lean covers 25. Other Lean work covers 0. Neither covers (the gap) 25. Total 50.
 
 ## Minerals and rocks (7)
 
@@ -40,15 +40,15 @@ Counts: Science in Lean covers 21. Other Lean work covers 0. Neither covers (the
 | 19 | Tsunami speed from water depth | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, tsunamiSpeedSq, tsunami_speed_examples, tsunami_speed_sq_deep, tsunami_speed_sq_mono, tsunami_speed_sq_double |
 | 20 | Isostasy balance | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, crustDensityTenth, mantleDensityTenth, rootDepthKm, crustWithRootKm, airy_balance, root_depth_mono, crust_with_root_example |
 | 21 | Mantle convection cells | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, FlowStage, nextFlow, verticalMotion, cellWidthKm, cellsAlong, convection_loop, convection_loop_four_steps, cell_width_equals_depth |
-| 22 | Core heat flow share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 22 | Core heat flow share | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, totalHeatFlowTW, coreHeatFlowTW, mantleCrustHeatFlowTW, coreHeatSharePercent, heat_flow_parts_sum, core_heat_share_example, core_less_than_half_total, core_share_chain |
 
 ## Weathering, soils and rivers (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 23 | Weathering reaction of limestone | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 24 | Soil horizon order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 25 | River discharge from area and speed | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 23 | Weathering reaction of limestone | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, weatheringCaLeft, weatheringCLeft, weatheringOLeft, weatheringChargeRight, weathering_atoms_balanced, weathering_charge_balanced, weathering_doubled_balanced |
+| 24 | Soil horizon order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, SoilHorizon, horizonRank, soilHorizons, horizonBelow, soil_horizon_count, horizon_order_chain, horizon_rank_bounds |
+| 25 | River discharge from area and speed | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, riverDischarge, discharge_example, discharge_zero_area, discharge_zero_speed, discharge_comm, discharge_double_area, discharge_double_speed, discharge_mono_area |
 | 26 | Flood recurrence interval | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 27 | Delta formation order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 28 | Groundwater flow direction, Darcy law | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |

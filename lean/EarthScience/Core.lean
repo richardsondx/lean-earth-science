@@ -5,6 +5,10 @@ import Init
 
 Textbook results for the first gap problems of the coverage bench.
 Lean core only. Every proof is complete.
+22. Core heat flow share
+23. Weathering reaction of limestone
+24. Soil horizon order
+25. River discharge from area and speed
 -/
 
 namespace EarthScience.Core
@@ -1507,5 +1511,268 @@ theorem cells_along_mono (a b d : Nat) (h : a ≤ b) :
     cellsAlong a d ≤ cellsAlong b d := by
   unfold cellsAlong
   exact Nat.div_le_div_right h
+
+/-! ## Problem 22: Core heat flow share
+
+The Earth loses heat through its surface at about 47
+terawatts in total. About 12 terawatts of that flow comes
+from the core, across the core mantle boundary, and the
+remaining 35 terawatts comes from the mantle and crust.
+The core share is 12 out of 47, about one quarter of the
+total, recorded here as a whole percentage: 25 percent.
+The two parts add up to the total. -/
+
+/-- Total surface heat flow, in terawatts. -/
+def totalHeatFlowTW : Nat := 47
+
+/-- Heat flow from the core, in terawatts. -/
+def coreHeatFlowTW : Nat := 12
+
+/-- Heat flow from the mantle and crust, in terawatts. -/
+def mantleCrustHeatFlowTW : Nat := 35
+
+/-- Core share of a total heat flow, as a whole
+percentage: core flow times 100 divided by the total. -/
+def coreHeatSharePercent (coreFlow totalFlow : Nat) : Nat :=
+  coreFlow * 100 / totalFlow
+
+theorem heat_flow_parts_sum :
+    coreHeatFlowTW + mantleCrustHeatFlowTW = totalHeatFlowTW := rfl
+
+theorem core_heat_share_example :
+    coreHeatSharePercent coreHeatFlowTW totalHeatFlowTW = 25 := rfl
+
+/-- The core supplies less than half of the total heat
+flow: twice its flow is still below the total. -/
+theorem core_less_than_half_total :
+    2 * coreHeatFlowTW < totalHeatFlowTW ∧
+    coreHeatFlowTW < mantleCrustHeatFlowTW := by
+  decide
+
+/-- A flow equal to the whole total has share 100
+percent, and a flow of zero has share zero. -/
+theorem heat_share_full_and_zero (t : Nat) (ht : 0 < t) :
+    coreHeatSharePercent t t = 100 ∧
+    coreHeatSharePercent 0 t = 0 := by
+  unfold coreHeatSharePercent
+  constructor
+  · calc t * 100 / t = 100 * t / t := by rw [Nat.mul_comm]
+    _ = 100 := Nat.mul_div_cancel 100 ht
+  · simp
+
+/-- The core share rises strictly for the concrete flows
+checked here: 6, 12 and 24 terawatts out of 47. -/
+theorem core_share_chain :
+    coreHeatSharePercent 6 totalHeatFlowTW <
+      coreHeatSharePercent coreHeatFlowTW totalHeatFlowTW ∧
+    coreHeatSharePercent coreHeatFlowTW totalHeatFlowTW <
+      coreHeatSharePercent 24 totalHeatFlowTW := by
+  decide
+
+/-! ## Problem 23: Weathering reaction of limestone
+
+Rainwater with dissolved carbon dioxide weathers
+limestone. One unit of limestone (calcium carbonate,
+CaCO3) reacts with one unit of carbon dioxide and one
+unit of water to give one dissolved calcium ion and two
+bicarbonate ions: CaCO3 + CO2 + H2O gives Ca and
+2 HCO3. The reaction balances: one calcium atom, two
+carbon atoms, two hydrogen atoms and six oxygen atoms
+sit on each side, and the charges also balance, zero on
+the left and plus 2 plus two times minus 1 on the
+right. -/
+
+/-- Calcium atoms on the left of the weathering
+reaction: one, in the limestone. -/
+def weatheringCaLeft : Nat := 1
+
+/-- Calcium atoms on the right: one, in the calcium
+ion. -/
+def weatheringCaRight : Nat := 1
+
+/-- Carbon atoms on the left: one in the limestone and
+one in the carbon dioxide. -/
+def weatheringCLeft : Nat := 1 + 1
+
+/-- Carbon atoms on the right: one in each of the two
+bicarbonate ions. -/
+def weatheringCRight : Nat := 2 * 1
+
+/-- Hydrogen atoms on the left: two, in the water. -/
+def weatheringHLeft : Nat := 2
+
+/-- Hydrogen atoms on the right: one in each of the two
+bicarbonate ions. -/
+def weatheringHRight : Nat := 2 * 1
+
+/-- Oxygen atoms on the left: three in the limestone,
+two in the carbon dioxide and one in the water. -/
+def weatheringOLeft : Nat := 3 + 2 + 1
+
+/-- Oxygen atoms on the right: three in each of the two
+bicarbonate ions. -/
+def weatheringORight : Nat := 2 * 3
+
+/-- Charge on the right of the reaction: plus 2 from
+the calcium ion and minus 1 from each bicarbonate ion. -/
+def weatheringChargeRight : Int := 2 + 2 * (-1)
+
+theorem weathering_calcium_balanced :
+    weatheringCaLeft = weatheringCaRight := rfl
+
+theorem weathering_carbon_balanced :
+    weatheringCLeft = weatheringCRight := rfl
+
+theorem weathering_hydrogen_balanced :
+    weatheringHLeft = weatheringHRight := rfl
+
+theorem weathering_oxygen_balanced :
+    weatheringOLeft = weatheringORight := rfl
+
+/-- All four atom counts balance in one statement. -/
+theorem weathering_atoms_balanced :
+    weatheringCaLeft = weatheringCaRight ∧
+    weatheringCLeft = weatheringCRight ∧
+    weatheringHLeft = weatheringHRight ∧
+    weatheringOLeft = weatheringORight := by
+  decide
+
+/-- The charges balance: the right side sums to zero,
+the charge of the neutral left side. -/
+theorem weathering_charge_balanced : weatheringChargeRight = 0 := rfl
+
+/-- Two limestone units weather the same way, doubled:
+two calcium, four carbon and twelve oxygen atoms on
+each side. -/
+theorem weathering_doubled_balanced :
+    2 * weatheringCaLeft = 2 * weatheringCaRight ∧
+    2 * weatheringCLeft = 2 * weatheringCRight ∧
+    2 * weatheringOLeft = 2 * weatheringORight := by
+  decide
+
+/-! ## Problem 24: Soil horizon order
+
+A soil profile is split into horizons in a fixed order
+from the surface down: O (organic litter), A (topsoil),
+E (leached layer), B (subsoil, where washed down material
+collects), C (weathered parent material) and R (solid
+bedrock). Each horizon sits strictly below the one above
+it, and there are six horizons in all. -/
+
+inductive SoilHorizon where
+  | oHorizon | aHorizon | eHorizon | bHorizon | cHorizon | rHorizon
+  deriving DecidableEq, Repr
+
+/-- Depth order rank: O horizon 0 (top) to R horizon 5
+(bottom). -/
+def horizonRank : SoilHorizon -> Nat
+  | .oHorizon => 0
+  | .aHorizon => 1
+  | .eHorizon => 2
+  | .bHorizon => 3
+  | .cHorizon => 4
+  | .rHorizon => 5
+
+/-- The six soil horizons, in order from the surface
+down. -/
+def soilHorizons : List SoilHorizon :=
+  [.oHorizon, .aHorizon, .eHorizon, .bHorizon, .cHorizon, .rHorizon]
+
+/-- True when the first horizon sits strictly below the
+second: its rank is strictly higher. -/
+def horizonBelow (a b : SoilHorizon) : Bool :=
+  horizonRank b < horizonRank a
+
+theorem soil_horizon_count : soilHorizons.length = 6 := rfl
+
+theorem horizon_top : horizonRank .oHorizon = 0 := rfl
+
+theorem horizon_bottom : horizonRank .rHorizon = 5 := rfl
+
+/-- The full soil horizon order as one strict chain. -/
+theorem horizon_order_chain :
+    horizonRank .oHorizon < horizonRank .aHorizon ∧
+    horizonRank .aHorizon < horizonRank .eHorizon ∧
+    horizonRank .eHorizon < horizonRank .bHorizon ∧
+    horizonRank .bHorizon < horizonRank .cHorizon ∧
+    horizonRank .cHorizon < horizonRank .rHorizon := by
+  decide
+
+/-- Every horizon rank lies between 0 and 5. -/
+theorem horizon_rank_bounds (h : SoilHorizon) :
+    horizonRank h ≤ 5 := by
+  cases h <;> decide
+
+/-- Bedrock lies below topsoil, and topsoil does not lie
+below bedrock. -/
+theorem bedrock_below_topsoil : horizonBelow .rHorizon .aHorizon = true := rfl
+
+theorem topsoil_not_below_bedrock : horizonBelow .aHorizon .rHorizon = false := rfl
+
+/-- No horizon lies below itself. -/
+theorem no_horizon_below_itself (h : SoilHorizon) : horizonBelow h h = false := by
+  cases h <;> rfl
+
+/-! ## Problem 25: River discharge from area and speed
+
+The discharge of a river, the volume of water passing a
+point each second, is the cross section area of the
+channel times the mean speed of the water: Q equals A
+times v. Areas are in square metres, speeds in metres
+per second, and discharges in cubic metres per second.
+A channel of zero area, or water of zero speed, gives
+zero discharge. -/
+
+/-- River discharge, in cubic metres per second: cross
+section area in square metres times mean water speed in
+metres per second. -/
+def riverDischarge (areaM2 speedMPerS : Nat) : Nat :=
+  areaM2 * speedMPerS
+
+/-- A channel 10 square metres in cross section with
+water moving at 3 metres per second discharges 30 cubic
+metres per second. -/
+theorem discharge_example : riverDischarge 10 3 = 30 := rfl
+
+theorem discharge_wide_channel : riverDischarge 50 2 = 100 := rfl
+
+/-- Zero area gives zero discharge, at any speed. -/
+theorem discharge_zero_area (v : Nat) : riverDischarge 0 v = 0 := by
+  unfold riverDischarge
+  exact Nat.zero_mul v
+
+/-- Zero speed gives zero discharge, at any area. -/
+theorem discharge_zero_speed (a : Nat) : riverDischarge a 0 = 0 := by
+  unfold riverDischarge
+  exact Nat.mul_zero a
+
+/-- Swapping area and speed gives the same discharge. -/
+theorem discharge_comm (a v : Nat) :
+    riverDischarge a v = riverDischarge v a := by
+  unfold riverDischarge
+  exact Nat.mul_comm a v
+
+/-- Doubling the area at a fixed speed doubles the
+discharge. -/
+theorem discharge_double_area (a v : Nat) :
+    riverDischarge (2 * a) v = 2 * riverDischarge a v := by
+  unfold riverDischarge
+  exact Nat.mul_assoc 2 a v
+
+/-- Doubling the speed at a fixed area doubles the
+discharge. -/
+theorem discharge_double_speed (a v : Nat) :
+    riverDischarge a (2 * v) = 2 * riverDischarge a v := by
+  unfold riverDischarge
+  calc a * (2 * v) = a * 2 * v := by rw [Nat.mul_assoc]
+  _ = 2 * a * v := by rw [Nat.mul_comm a 2]
+  _ = 2 * (a * v) := Nat.mul_assoc 2 a v
+
+/-- A bigger channel at the same speed never discharges
+less water. -/
+theorem discharge_mono_area (a₁ a₂ v : Nat) (h : a₁ ≤ a₂) :
+    riverDischarge a₁ v ≤ riverDischarge a₂ v := by
+  unfold riverDischarge
+  exact Nat.mul_le_mul_right v h
 
 end EarthScience.Core
