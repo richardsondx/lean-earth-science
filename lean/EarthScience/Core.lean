@@ -856,4 +856,301 @@ theorem crust_thickness_bounds (s : TectonicSetting) :
     35 ≤ crustThicknessKm s ∧ crustThicknessKm s ≤ 70 := by
   cases s <;> decide
 
+/-! ## Problem 14: Magnetic stripe symmetry
+
+New seafloor at a mid ocean ridge records the Earth's magnetic
+polarity as it cools, then spreads away on both sides. The
+result is a pattern of magnetic stripes that is mirror
+symmetric about the ridge: a stripe at a given distance east
+of the ridge has the same age and the same polarity as the
+stripe at the same distance west of it. Polarity alternates
+from stripe to stripe, normal then reversed, and stripe age
+rises with stripe number, which counts stripes outward from
+the ridge. In this simple model each stripe step is 50
+kilometres wide and 2 million years older than the last. -/
+
+inductive RidgeSide where
+  | east | west
+  deriving DecidableEq, Repr
+
+inductive MagneticPolarity where
+  | normal | reversed
+  deriving DecidableEq, Repr
+
+/-- Distance of stripe number `n` from the ridge, in
+kilometres, the same on both sides of the ridge. -/
+def stripeDistanceKm (_s : RidgeSide) (n : Nat) : Nat :=
+  n * 50
+
+/-- Age of stripe number `n`, in millions of years, the same
+on both sides of the ridge. -/
+def stripeAgeMyr (_s : RidgeSide) (n : Nat) : Nat :=
+  n * 2
+
+/-- Polarity of stripe number `n`: even stripes are normal,
+odd stripes are reversed, the same on both sides. -/
+def stripePolarity (_s : RidgeSide) (n : Nat) : MagneticPolarity :=
+  if n % 2 = 0 then .normal else .reversed
+
+/-- Stripe zero sits at the ridge itself: age zero on both
+sides. -/
+theorem stripe_age_at_ridge (s : RidgeSide) : stripeAgeMyr s 0 = 0 := by
+  cases s <;> rfl
+
+/-- Mirror symmetry of stripe ages: the stripe `n` steps east
+of the ridge is exactly as old as the stripe `n` steps west. -/
+theorem stripe_age_symmetric (n : Nat) :
+    stripeAgeMyr .east n = stripeAgeMyr .west n := rfl
+
+/-- Mirror symmetry of stripe distances: matching stripes sit
+at the same distance from the ridge on both sides. -/
+theorem stripe_distance_symmetric (n : Nat) :
+    stripeDistanceKm .east n = stripeDistanceKm .west n := rfl
+
+/-- Mirror symmetry of stripe polarity: matching stripes were
+magnetised in the same polarity era. -/
+theorem stripe_polarity_symmetric (n : Nat) :
+    stripePolarity .east n = stripePolarity .west n := rfl
+
+/-- Stripe ages rise with stripe number: stripes one, two and
+three steps out are 2, 4 and 6 million years old. -/
+theorem stripe_age_chain :
+    stripeAgeMyr .east 1 < stripeAgeMyr .east 2 ∧
+    stripeAgeMyr .east 2 < stripeAgeMyr .east 3 := by
+  decide
+
+/-- Polarity alternates from stripe to stripe: normal,
+reversed, normal again. -/
+theorem stripe_polarity_alternates :
+    stripePolarity .east 0 = .normal ∧
+    stripePolarity .east 1 = .reversed ∧
+    stripePolarity .east 2 = .normal := by
+  decide
+
+/-- Stripe age matches stripe distance at the spreading rate
+of 25 kilometres per million years: age is distance divided
+by the rate, on both sides. -/
+theorem stripe_age_from_distance (s : RidgeSide) (n : Nat) :
+    stripeAgeMyr s n = stripeDistanceKm s n / 25 := by
+  unfold stripeAgeMyr stripeDistanceKm
+  omega
+
+/-! ## Problem 15: Earth layer order and depth
+
+From the surface down, the Earth has four main layers: the
+crust, the mantle, the outer core and the inner core. The
+crust runs from the surface to about 35 kilometres, the
+mantle from there to 2900 kilometres, the outer core from
+there to 5150 kilometres, and the inner core from there to
+the centre at 6370 kilometres. The layers are contiguous:
+each layer starts exactly where the one above it ends, and
+their thicknesses add up to the full depth to the centre. -/
+
+inductive EarthLayer where
+  | crust | mantle | outerCore | innerCore
+  deriving DecidableEq, Repr
+
+/-- Depth order rank: crust 0 (outermost) to inner core 3
+(innermost). -/
+def layerRank : EarthLayer -> Nat
+  | .crust => 0
+  | .mantle => 1
+  | .outerCore => 2
+  | .innerCore => 3
+
+/-- Depth of the top of each layer, in kilometres. -/
+def layerTopKm : EarthLayer -> Nat
+  | .crust => 0
+  | .mantle => 35
+  | .outerCore => 2900
+  | .innerCore => 5150
+
+/-- Depth of the bottom of each layer, in kilometres. -/
+def layerBottomKm : EarthLayer -> Nat
+  | .crust => 35
+  | .mantle => 2900
+  | .outerCore => 5150
+  | .innerCore => 6370
+
+/-- Thickness of a layer, in kilometres: bottom minus top. -/
+def layerThicknessKm (l : EarthLayer) : Nat :=
+  layerBottomKm l - layerTopKm l
+
+/-- The four layers, in order from the surface down. -/
+def earthLayers : List EarthLayer :=
+  [.crust, .mantle, .outerCore, .innerCore]
+
+theorem earth_layer_count : earthLayers.length = 4 := rfl
+
+/-- The layer tops deepen in layer order: each layer starts
+strictly deeper than the one above it. -/
+theorem layer_top_chain :
+    layerTopKm .crust < layerTopKm .mantle ∧
+    layerTopKm .mantle < layerTopKm .outerCore ∧
+    layerTopKm .outerCore < layerTopKm .innerCore := by
+  decide
+
+/-- The layers are contiguous: the bottom of each layer is
+the top of the next one down. -/
+theorem layers_contiguous :
+    layerBottomKm .crust = layerTopKm .mantle ∧
+    layerBottomKm .mantle = layerTopKm .outerCore ∧
+    layerBottomKm .outerCore = layerTopKm .innerCore := by
+  decide
+
+/-- The thickness of each layer: crust 35, mantle 2865,
+outer core 2250, inner core 1220 kilometres. -/
+theorem layer_thickness_values :
+    layerThicknessKm .crust = 35 ∧
+    layerThicknessKm .mantle = 2865 ∧
+    layerThicknessKm .outerCore = 2250 ∧
+    layerThicknessKm .innerCore = 1220 := by
+  decide
+
+/-- The thicknesses add up to 6370 kilometres, the full depth
+from the surface to the centre. -/
+theorem layer_thickness_sum :
+    layerThicknessKm .crust + layerThicknessKm .mantle +
+    layerThicknessKm .outerCore + layerThicknessKm .innerCore
+    = 6370 := by
+  decide
+
+/-- Every layer has positive thickness, and the inner core
+bottom is the centre at 6370 kilometres. -/
+theorem layer_thickness_pos (l : EarthLayer) :
+    0 < layerThicknessKm l := by
+  cases l <;> decide
+
+theorem centre_depth : layerBottomKm .innerCore = 6370 := rfl
+
+/-! ## Problem 16: Seismic wave shadow zones
+
+Earthquake waves bend as they cross the Earth's layers, and
+the liquid outer core blocks or redirects them, leaving
+shadow zones where no direct waves arrive. Measured by the
+angular distance from the earthquake, in degrees: S waves
+arrive only below 103 degrees, because the liquid core stops
+them completely. P waves arrive below 103 degrees and again
+beyond 143 degrees, but not between 103 and 143 degrees: that
+band is the P wave shadow zone. -/
+
+/-- True when an angular distance, in degrees, lies in the
+P wave shadow zone, from 103 to 143 degrees. -/
+def inPShadow (angleDeg : Nat) : Bool :=
+  103 ≤ angleDeg && angleDeg ≤ 143
+
+/-- True when a direct P wave arrives at the given angular
+distance: below the shadow zone, or beyond it. -/
+def pWaveArrives (angleDeg : Nat) : Bool :=
+  angleDeg < 103 || 143 < angleDeg
+
+/-- True when a direct S wave arrives at the given angular
+distance: only below 103 degrees, since the liquid outer
+core blocks S waves entirely. -/
+def sWaveArrives (angleDeg : Nat) : Bool :=
+  angleDeg < 103
+
+/-- Close to the earthquake, at 90 degrees, both P and S
+waves arrive. -/
+theorem waves_arrive_near :
+    pWaveArrives 90 = true ∧ sWaveArrives 90 = true := by
+  decide
+
+/-- At 120 degrees both wave types are missing: it lies in
+the P wave shadow zone, and S waves never get that far. -/
+theorem waves_absent_in_shadow :
+    inPShadow 120 = true ∧
+    pWaveArrives 120 = false ∧
+    sWaveArrives 120 = false := by
+  decide
+
+/-- Far round the Earth, at 160 degrees, P waves arrive
+again past the shadow zone, but S waves still do not. -/
+theorem p_arrives_far_s_does_not :
+    pWaveArrives 160 = true ∧ sWaveArrives 160 = false := by
+  decide
+
+/-- The edges of the shadow zone: 103 degrees is the first
+shadowed distance for both wave types, and 143 degrees is
+the last shadowed distance for P waves. -/
+theorem shadow_zone_edges :
+    inPShadow 103 = true ∧
+    inPShadow 143 = true ∧
+    inPShadow 102 = false ∧
+    inPShadow 144 = false := by
+  decide
+
+/-- Everywhere in the P wave shadow zone, S waves are absent
+too: the S wave shadow covers the P wave shadow. -/
+theorem s_absent_in_p_shadow (a : Nat) (h : inPShadow a = true) :
+    sWaveArrives a = false := by
+  unfold inPShadow at h
+  rw [Bool.and_eq_true] at h
+  have h1 : 103 ≤ a := of_decide_eq_true h.1
+  unfold sWaveArrives
+  exact decide_eq_false (Nat.not_lt.mpr h1)
+
+/-- An S wave arrival pins the distance below 103 degrees:
+S waves are only ever seen inside that range. -/
+theorem s_arrives_only_near (a : Nat) (h : sWaveArrives a = true) :
+    a < 103 := by
+  unfold sWaveArrives at h
+  exact of_decide_eq_true h
+
+/-! ## Problem 17: Earthquake magnitude energy step
+
+The magnitude scale is logarithmic in energy: each whole
+step up in magnitude multiplies the energy released by about
+32 (ten to the power three halves, roughly 31.6, recorded
+here as 32). So a magnitude 6 earthquake releases about 32
+times the energy of a magnitude 5, and about 1024 times the
+energy of a magnitude 4. Energy is recorded in units of the
+energy of a magnitude 0 earthquake. -/
+
+/-- Energy released by an earthquake of the given whole
+magnitude, in units of the magnitude 0 energy: each step
+multiplies the energy by 32. -/
+def quakeEnergyUnits (magnitude : Nat) : Nat :=
+  32 ^ magnitude
+
+theorem energy_mag_zero : quakeEnergyUnits 0 = 1 := by decide
+
+theorem energy_mag_one : quakeEnergyUnits 1 = 32 := by decide
+
+/-- A magnitude 2 earthquake releases 1024 energy units. -/
+theorem energy_mag_two : quakeEnergyUnits 2 = 1024 := by decide
+
+/-- One magnitude step multiplies the energy by 32, at every
+starting magnitude. -/
+theorem energy_step (m : Nat) :
+    quakeEnergyUnits (m + 1) = 32 * quakeEnergyUnits m := by
+  unfold quakeEnergyUnits
+  rw [Nat.pow_succ', Nat.mul_comm]
+
+/-- Two magnitude steps multiply the energy by 1024, at every
+starting magnitude. -/
+theorem energy_two_steps (m : Nat) :
+    quakeEnergyUnits (m + 2) = 1024 * quakeEnergyUnits m := by
+  have h1 : quakeEnergyUnits (m + 2) = 32 * quakeEnergyUnits (m + 1) :=
+    energy_step (m + 1)
+  have h2 : quakeEnergyUnits (m + 1) = 32 * quakeEnergyUnits m :=
+    energy_step m
+  omega
+
+/-- Energy is always positive: every magnitude releases some
+energy. -/
+theorem energy_pos (m : Nat) : 0 < quakeEnergyUnits m := by
+  induction m with
+  | zero => decide
+  | succ k ih =>
+    rw [energy_step]
+    omega
+
+/-- Energy strictly rises with each magnitude step. -/
+theorem energy_grows (m : Nat) :
+    quakeEnergyUnits m < quakeEnergyUnits (m + 1) := by
+  rw [energy_step]
+  have h := energy_pos m
+  omega
+
 end EarthScience.Core
