@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 37. Other Lean work covers 0. Neither covers (the gap) 13. Total 50.
+Counts: Science in Lean covers 41. Other Lean work covers 0. Neither covers (the gap) 9. Total 50.
 
 ## Minerals and rocks (7)
 
@@ -71,10 +71,10 @@ Counts: Science in Lean covers 37. Other Lean work covers 0. Neither covers (the
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 37 | Glacier mass balance sign | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, glacierBalanceCm, GlacierTrend, glacierTrend, glacier_balance_sign, glacier_trend_matches_balance_sign |
-| 38 | Ice core layer counting | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 39 | Radiometric decay dating | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 40 | Half-life age equation | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 41 | Fossil succession order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 38 | Ice core layer counting | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03, iceAgeYears, deeperIceAgeYears, ice_age_example, ice_age_mono, ice_age_add, ice_age_zero_iff |
+| 39 | Radiometric decay dating | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03, parentRemaining, daughterFormed, parent_remaining_examples, parent_remaining_chain, parent_remaining_of_multiple, daughter_formed_example |
+| 40 | Half-life age equation | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03, halfLifeAgeYears, remainingDenominator, halfLivesElapsed, half_life_age_carbon_example, half_life_age_mono, remaining_denominator_step, half_lives_elapsed_of_multiple |
+| 41 | Fossil succession order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03, FossilFauna, fossilRank, fossilSuccession, faunaOlderThan, fossil_order_chain, fossil_rank_bounds, fauna_older_iff_rank |
 | 42 | Unconformity time gap | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 43 | Sea level from ice volume | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
