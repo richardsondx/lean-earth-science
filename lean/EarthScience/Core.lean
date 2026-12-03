@@ -21,6 +21,10 @@ Lean core only. Every proof is complete.
 35. Wave height from fetch
 36. Air pressure drop with height
 37. Glacier mass balance sign
+38. Ice core layer counting
+39. Radiometric decay dating
+40. Half-life age equation
+41. Fossil succession order
 -/
 
 namespace EarthScience.Core
@@ -2501,6 +2505,357 @@ theorem glacier_trend_matches_balance_sign :
     (glacierTrend 80 50 = .gaining ∧ 0 < glacierBalanceCm 80 50) ∧
     (glacierTrend 40 70 = .losing ∧ glacierBalanceCm 40 70 < 0) ∧
     (glacierTrend 60 60 = .steady ∧ glacierBalanceCm 60 60 = 0) := by
+  decide
+
+/-! ## Problem 38: Ice core layer counting
+
+Ice cores are dated by counting annual layers. Each year adds
+one layer of snow that later turns to ice, so the layers in a
+core can be counted from the surface down, one layer for each
+year. A layer counted `n` layers below the surface was laid
+down `n` years ago: the surface layer has age zero, and each
+extra layer counted adds one year of age. Deeper layers are
+therefore older layers. -/
+
+/-- Age in years of the layer that is `layerCount` annual
+layers below the surface: one year per counted layer. -/
+def iceAgeYears (layerCount : Nat) : Nat :=
+  layerCount
+
+/-- Age in years of a layer `extraLayers` layers below a
+layer whose age is `surfaceAgeYears`: the starting age plus
+one year for each extra layer. -/
+def deeperIceAgeYears (surfaceAgeYears extraLayers : Nat) : Nat :=
+  surfaceAgeYears + extraLayers
+
+/-- The surface layer has age zero: no layers have been
+counted yet. -/
+theorem ice_age_at_surface : iceAgeYears 0 = 0 := rfl
+
+/-- Counting 800 annual layers dates the ice at the bottom
+of the count to 800 years old. -/
+theorem ice_age_example : iceAgeYears 800 = 800 := rfl
+
+/-- Counting 1200 annual layers dates the ice to 1200
+years old. -/
+theorem ice_age_example_deep : iceAgeYears 1200 = 1200 := rfl
+
+/-- Counting more layers never gives a younger age: the age
+from a layer count never falls as the count rises. -/
+theorem ice_age_mono (c₁ c₂ : Nat) (h : c₁ ≤ c₂) :
+    iceAgeYears c₁ ≤ iceAgeYears c₂ := by
+  unfold iceAgeYears
+  exact h
+
+/-- Counting more layers gives a strictly older age when
+the count is strictly higher. -/
+theorem ice_age_strict_mono (c₁ c₂ : Nat) (h : c₁ < c₂) :
+    iceAgeYears c₁ < iceAgeYears c₂ := by
+  unfold iceAgeYears
+  exact h
+
+/-- The age from two counts added together is the sum of
+the two ages: counting is additive. -/
+theorem ice_age_add (a b : Nat) :
+    iceAgeYears (a + b) = iceAgeYears a + iceAgeYears b := rfl
+
+/-- A counted layer has age zero exactly when no layers
+were counted: the surface only. -/
+theorem ice_age_zero_iff (c : Nat) :
+    iceAgeYears c = 0 ↔ c = 0 := by
+  unfold iceAgeYears
+  exact Iff.rfl
+
+/-- Going 300 layers below a layer that is 500 years old
+reaches ice that is 800 years old. -/
+theorem deeper_ice_age_example : deeperIceAgeYears 500 300 = 800 := rfl
+
+/-- A deeper layer is at least as old as the layer above
+it, at any extra depth. -/
+theorem deeper_ice_age_ge (a e : Nat) :
+    a ≤ deeperIceAgeYears a e := by
+  unfold deeperIceAgeYears
+  omega
+
+/-- A layer strictly below another layer is strictly
+older than it. -/
+theorem deeper_ice_age_strict (a e : Nat) (he : 0 < e) :
+    a < deeperIceAgeYears a e := by
+  unfold deeperIceAgeYears
+  omega
+
+/-! ## Problem 39: Radiometric decay dating
+
+A radioactive parent isotope decays at a fixed rate: in
+each half-life period, half of the parent atoms that remain
+turn into daughter atoms. So after `n` half-lives the parent
+atoms left are the starting number divided by 2 to the power
+`n`, and the rest of the starting atoms have become daughter
+atoms. After no half-lives nothing has decayed, and each
+further half-life leaves at most as many parent atoms as the
+step before. -/
+
+/-- Parent atoms left after `halfLives` half-lives, from a
+starting number of parent atoms: the start divided by
+2 to the power `halfLives`. -/
+def parentRemaining (initial halfLives : Nat) : Nat :=
+  initial / 2 ^ halfLives
+
+/-- Daughter atoms formed after `halfLives` half-lives:
+the starting atoms minus the parent atoms left. -/
+def daughterFormed (initial halfLives : Nat) : Nat :=
+  initial - parentRemaining initial halfLives
+
+/-- After no half-lives all parent atoms remain, at any
+starting number. -/
+theorem parent_remaining_no_decay (n : Nat) :
+    parentRemaining n 0 = n := by
+  unfold parentRemaining
+  simp
+
+/-- From 800 parent atoms, one half-life leaves 400, two
+leave 200, and three leave 100. -/
+theorem parent_remaining_examples :
+    parentRemaining 800 1 = 400 ∧
+    parentRemaining 800 2 = 200 ∧
+    parentRemaining 800 3 = 100 := by
+  decide
+
+/-- Parent atoms fall strictly along the first decay steps
+from 800 atoms: 800, then 400, then 200, then 100. -/
+theorem parent_remaining_chain :
+    parentRemaining 800 3 < parentRemaining 800 2 ∧
+    parentRemaining 800 2 < parentRemaining 800 1 ∧
+    parentRemaining 800 1 < parentRemaining 800 0 := by
+  decide
+
+/-- In general, a starting number that is `k` times
+2 to the power `n` leaves exactly `k` parent atoms after
+`n` half-lives. -/
+theorem parent_remaining_of_multiple (k n : Nat) :
+    parentRemaining (k * 2 ^ n) n = k := by
+  unfold parentRemaining
+  exact Nat.mul_div_cancel k (Nat.pow_pos (by decide : 0 < 2))
+
+/-- The parent atoms left never exceed the starting
+number, however many half-lives have passed. -/
+theorem parent_remaining_le_initial (initial halfLives : Nat) :
+    parentRemaining initial halfLives ≤ initial := by
+  unfold parentRemaining
+  exact Nat.div_le_self initial (2 ^ halfLives)
+
+/-- More starting parent atoms never leave fewer parent
+atoms after the same number of half-lives. -/
+theorem parent_remaining_mono_initial (a b n : Nat) (h : a ≤ b) :
+    parentRemaining a n ≤ parentRemaining b n := by
+  unfold parentRemaining
+  exact Nat.div_le_div_right h
+
+/-- From 800 parent atoms, three half-lives form 700
+daughter atoms, and the parent and daughter atoms add
+back up to the starting 800. -/
+theorem daughter_formed_example :
+    daughterFormed 800 3 = 700 ∧
+    parentRemaining 800 3 + daughterFormed 800 3 = 800 := by
+  decide
+
+/-- After no half-lives no daughter atoms have formed, at
+any starting number. -/
+theorem daughter_formed_no_decay (n : Nat) :
+    daughterFormed n 0 = 0 := by
+  unfold daughterFormed
+  rw [parent_remaining_no_decay]
+  exact Nat.sub_self n
+
+/-! ## Problem 40: Half-life age equation
+
+The age equation turns a counted number of half-lives into
+an age: the age is the number of half-lives that have passed
+times the length of one half-life. Carbon 14 has a half-life
+of 5730 years, so a sample in which three half-lives have
+passed is 3 times 5730, which is 17190, years old. The share
+of parent atoms left after `n` half-lives is one part in
+2 to the power `n`, so the denominator of that share doubles
+with each half-life. -/
+
+/-- Age in years from the number of half-lives passed and
+the length of one half-life in years: the two multiplied. -/
+def halfLifeAgeYears (halfLives halfLifeYears : Nat) : Nat :=
+  halfLives * halfLifeYears
+
+/-- Denominator of the share of parent atoms left after
+`halfLives` half-lives: the share left is one part in
+this number. -/
+def remainingDenominator (halfLives : Nat) : Nat :=
+  2 ^ halfLives
+
+/-- The number of half-lives in a sample whose age and
+half-life length are known: the age divided by the
+half-life length. -/
+def halfLivesElapsed (ageYears halfLifeYears : Nat) : Nat :=
+  ageYears / halfLifeYears
+
+/-- No half-lives passed means age zero, at any half-life
+length. -/
+theorem half_life_age_zero (t : Nat) : halfLifeAgeYears 0 t = 0 := by
+  unfold halfLifeAgeYears
+  exact Nat.zero_mul t
+
+/-- Three carbon 14 half-lives of 5730 years give an age
+of 17190 years. -/
+theorem half_life_age_carbon_example :
+    halfLifeAgeYears 3 5730 = 17190 := rfl
+
+/-- Two half-lives of 4500 years give an age of 9000
+years. -/
+theorem half_life_age_example_two :
+    halfLifeAgeYears 2 4500 = 9000 := rfl
+
+/-- More half-lives never give a younger age, at a fixed
+half-life length. -/
+theorem half_life_age_mono (a b t : Nat) (h : a ≤ b) :
+    halfLifeAgeYears a t ≤ halfLifeAgeYears b t := by
+  unfold halfLifeAgeYears
+  exact Nat.mul_le_mul_right t h
+
+/-- Ages add over half-lives: the age for two counts added
+together is the sum of the two ages. -/
+theorem half_life_age_add (a b t : Nat) :
+    halfLifeAgeYears (a + b) t =
+      halfLifeAgeYears a t + halfLifeAgeYears b t := by
+  unfold halfLifeAgeYears
+  exact Nat.add_mul a b t
+
+/-- Doubling the number of half-lives doubles the age. -/
+theorem half_life_age_double (n t : Nat) :
+    halfLifeAgeYears (2 * n) t = 2 * halfLifeAgeYears n t := by
+  unfold halfLifeAgeYears
+  rw [Nat.mul_assoc]
+
+/-- The age is zero exactly when no half-lives passed or
+the half-life length is zero. -/
+theorem half_life_age_zero_iff (n t : Nat) :
+    halfLifeAgeYears n t = 0 ↔ n = 0 ∨ t = 0 := by
+  unfold halfLifeAgeYears
+  exact Nat.mul_eq_zero
+
+/-- The share left falls by halves: after no half-lives
+the denominator is 1, then 2, then 4, then 8. -/
+theorem remaining_denominator_chain :
+    remainingDenominator 0 = 1 ∧
+    remainingDenominator 1 = 2 ∧
+    remainingDenominator 2 = 4 ∧
+    remainingDenominator 3 = 8 := by
+  decide
+
+/-- Each extra half-life doubles the denominator of the
+share left. -/
+theorem remaining_denominator_step (n : Nat) :
+    remainingDenominator (n + 1) = 2 * remainingDenominator n := by
+  unfold remainingDenominator
+  rw [Nat.pow_succ']
+
+/-- The denominator of the share left is always positive:
+some share is left after any number of half-lives in this
+counting. -/
+theorem remaining_denominator_pos (n : Nat) :
+    0 < remainingDenominator n := by
+  unfold remainingDenominator
+  exact Nat.pow_pos (by decide : 0 < 2)
+
+/-- A sample 17190 years old with a half-life of 5730
+years has passed exactly 3 half-lives, which is the
+carbon 14 example read backwards. -/
+theorem half_lives_elapsed_carbon_example :
+    halfLivesElapsed 17190 5730 = 3 := rfl
+
+/-- In general, an age that is `k` times the half-life
+length counts exactly `k` half-lives, whenever the
+half-life length is positive. -/
+theorem half_lives_elapsed_of_multiple (k t : Nat) (ht : 0 < t) :
+    halfLivesElapsed (k * t) t = k := by
+  unfold halfLivesElapsed
+  exact Nat.mul_div_cancel k ht
+
+/-! ## Problem 41: Fossil succession order
+
+Rock layers can be ordered by the fossils they hold: this
+is the principle of fossil succession. Each fossil fauna
+appears in a fixed order through the record, oldest first:
+trilobite faunas first, then graptolite faunas, then
+ammonite faunas, then belemnite faunas, and mammal faunas
+last, youngest. A layer with an older fauna lies below a
+layer with a younger fauna, and no fauna is older than
+itself. -/
+
+inductive FossilFauna where
+  | trilobite | graptolite | ammonite | belemnite | mammal
+  deriving DecidableEq, Repr
+
+/-- Succession rank: trilobite faunas 1 (oldest) to mammal
+faunas 5 (youngest). -/
+def fossilRank : FossilFauna -> Nat
+  | .trilobite => 1
+  | .graptolite => 2
+  | .ammonite => 3
+  | .belemnite => 4
+  | .mammal => 5
+
+/-- The fossil succession, in order from oldest to
+youngest. -/
+def fossilSuccession : List FossilFauna :=
+  [.trilobite, .graptolite, .ammonite, .belemnite, .mammal]
+
+/-- True when the first fauna is strictly older than the
+second: its succession rank is strictly lower. -/
+def faunaOlderThan (a b : FossilFauna) : Bool :=
+  fossilRank a < fossilRank b
+
+theorem fossil_succession_count : fossilSuccession.length = 5 := rfl
+
+theorem fossil_rank_trilobite : fossilRank .trilobite = 1 := rfl
+
+theorem fossil_rank_mammal : fossilRank .mammal = 5 := rfl
+
+/-- The full fossil succession order as one strict chain,
+from trilobite faunas up to mammal faunas. -/
+theorem fossil_order_chain :
+    fossilRank .trilobite < fossilRank .graptolite ∧
+    fossilRank .graptolite < fossilRank .ammonite ∧
+    fossilRank .ammonite < fossilRank .belemnite ∧
+    fossilRank .belemnite < fossilRank .mammal := by
+  decide
+
+/-- Every succession rank lies between 1 and 5. -/
+theorem fossil_rank_bounds (f : FossilFauna) :
+    1 ≤ fossilRank f ∧ fossilRank f ≤ 5 := by
+  cases f <;> decide
+
+/-- Trilobite faunas are older than ammonite faunas, and
+ammonite faunas are not older than trilobite faunas. -/
+theorem trilobite_older_than_ammonite :
+    faunaOlderThan .trilobite .ammonite = true := rfl
+
+theorem ammonite_not_older_than_trilobite :
+    faunaOlderThan .ammonite .trilobite = false := rfl
+
+/-- No fauna is older than itself. -/
+theorem no_fauna_older_than_self (f : FossilFauna) :
+    faunaOlderThan f f = false := by
+  cases f <;> rfl
+
+/-- One fauna is older than another exactly when its
+succession rank is strictly lower. -/
+theorem fauna_older_iff_rank (a b : FossilFauna) :
+    faunaOlderThan a b = true ↔ fossilRank a < fossilRank b := by
+  cases a <;> cases b <;> decide
+
+/-- Ammonite faunas sit in the middle of the succession:
+older than mammal faunas and younger than trilobite
+faunas. -/
+theorem ammonite_between :
+    faunaOlderThan .ammonite .mammal = true ∧
+    faunaOlderThan .trilobite .ammonite = true := by
   decide
 
 end EarthScience.Core
