@@ -22,9 +22,9 @@ Earth science in Lean libraries: 1. This repo is the first library for this fiel
 
 The chart sorts the 50 bench problems for earth science, in 7 subfields. Each problem sits in exactly one set.
 
-- Earth science in Lean covers: 33 problems.
+- Earth science in Lean covers: 37 problems.
 - Other Lean work covers: 0 problems.
-- Neither covers (the gap): 17 problems.
+- Neither covers (the gap): 13 problems.
 
 Who the other work is: no other Lean project was found for this field.
 
