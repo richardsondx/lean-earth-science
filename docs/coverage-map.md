@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 45. Other Lean work covers 0. Neither covers (the gap) 5. Total 50.
+Counts: Science in Lean covers 50. Other Lean work covers 0. Neither covers (the gap) 0. Total 50.
 
 ## Minerals and rocks (7)
 
@@ -84,11 +84,11 @@ Counts: Science in Lean covers 45. Other Lean work covers 0. Neither covers (the
 |---|---|---|---|
 | 44 | Landslide slope threshold | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, landslideThresholdDeg, landslideLikely, slopeStable, slopeExcessDeg, slope_threshold_boundary, landslide_likely_mono |
 | 45 | Volcano explosivity index order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, VeiClass, veiIndex, veiVolumeScale, veiScale, veiBigger, vei_order_chain, vei_index_bounds, vei_no_self_bigger |
-| 46 | Remote sensing band ratio | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 47 | Map projection distortion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 48 | Contour line elevation rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 49 | Planetary crust types | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 50 | Impact crater scaling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 46 | Remote sensing band ratio | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave5, bandRatio, bandDifference, denseVegetation, band_ratio_example, band_ratio_of_multiple, band_ratio_double, band_ratio_mono |
+| 47 | Map projection distortion | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave5, MapProjection, preservesAngles, preservesAreas, mercatorScalePercent, mapProjections, no_projection_preserves_both, mercator_scale_chain, mercator_scale_sixty_double |
+| 48 | Contour line elevation rule | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave5, contourElevationM, contourLinesCrossed, contour_elevation_at_base, contour_elevation_step, contour_lines_rise, contour_elevation_mono, contour_lines_crossed_of_multiple |
+| 49 | Planetary crust types | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave5, CrustType, CrustRock, crustTypeThicknessKm, crustTypeDensityTenth, crustTypeRock, crustTypes, crust_thickness_type_chain, oceanic_thinner_and_denser, crust_density_chain, crust_type_bounds |
+| 50 | Impact crater scaling | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave5, craterDiameterKm, craterDepthKm, crater_diameter_example, crater_diameter_chicxulub, crater_depth_formula, crater_diameter_mono, crater_diameter_double, crater_diameter_five_times_depth |
 
 ## Counting rule
 
