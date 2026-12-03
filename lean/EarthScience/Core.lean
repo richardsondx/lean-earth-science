@@ -13,6 +13,10 @@ Lean core only. Every proof is complete.
 27. Delta formation order
 28. Groundwater flow direction, Darcy law
 29. Erosion rate from slope
+30. Ocean layer temperature order
+31. Tide cycle timing
+32. Coriolis turn direction
+33. Ocean current gyre direction
 -/
 
 namespace EarthScience.Core
@@ -2012,5 +2016,221 @@ theorem erosion_mono (s₁ s₂ : Nat) (h : s₁ ≤ s₂) :
   unfold erosionRateMmPerYear
   exact Nat.mul_le_mul_left 2 h
 
+/-! ## Problem 30: Ocean layer temperature order
+
+The open ocean is split by temperature into three layers.
+The warm surface (mixed) layer sits on top. Below it the
+thermocline is where temperature falls fast with depth.
+Below that the deep layer is cold and nearly uniform.
+Typical temperatures are about 20 degrees at the surface,
+about 10 degrees in the thermocline, and about 4 degrees
+in the deep layer: temperature falls as depth rises. -/
+
+inductive OceanLayer where
+  | surfaceLayer | thermocline | deepLayer
+  deriving DecidableEq, Repr
+
+/-- Depth order rank: surface layer 0 (top) to deep layer
+2 (bottom). -/
+def oceanLayerRank : OceanLayer -> Nat
+  | .surfaceLayer => 0
+  | .thermocline => 1
+  | .deepLayer => 2
+
+/-- Typical temperature of each layer, in degrees
+Celsius. -/
+def oceanLayerTempC : OceanLayer -> Nat
+  | .surfaceLayer => 20
+  | .thermocline => 10
+  | .deepLayer => 4
+
+/-- The three ocean layers, in order from the surface
+down. -/
+def oceanLayers : List OceanLayer :=
+  [.surfaceLayer, .thermocline, .deepLayer]
+
+theorem ocean_layer_count : oceanLayers.length = 3 := rfl
+
+theorem ocean_surface_warmest : oceanLayerTempC .surfaceLayer = 20 := rfl
+
+theorem ocean_deep_coldest : oceanLayerTempC .deepLayer = 4 := rfl
+
+/-- Temperature falls strictly with depth: the surface is
+warmer than the thermocline, which is warmer than the deep
+layer. -/
+theorem ocean_temp_chain :
+    oceanLayerTempC .deepLayer < oceanLayerTempC .thermocline ∧
+    oceanLayerTempC .thermocline < oceanLayerTempC .surfaceLayer := by
+  decide
+
+/-- Depth rank rises in the same order that temperature
+falls. -/
+theorem ocean_rank_chain :
+    oceanLayerRank .surfaceLayer < oceanLayerRank .thermocline ∧
+    oceanLayerRank .thermocline < oceanLayerRank .deepLayer := by
+  decide
+
+/-- Every layer temperature named here lies between 4 and
+20 degrees. -/
+theorem ocean_temp_bounds (l : OceanLayer) :
+    4 ≤ oceanLayerTempC l ∧ oceanLayerTempC l ≤ 20 := by
+  cases l <;> decide
+
+/-! ## Problem 31: Tide cycle timing
+
+Most coasts have semidiurnal tides: two high tides and two
+low tides each lunar day. Successive high tides are about
+12 hours 25 minutes apart, which is 745 minutes. A high
+tide and the next low tide are about half that apart. The
+full cycle of two high tide intervals is 1490 minutes,
+close to the 24 hour 50 minute lunar day. Times are in
+minutes from a reference high tide. -/
+
+/-- Minutes between successive high tides for a
+semidiurnal tide: 12 hours 25 minutes. -/
+def highTideIntervalMin : Nat := 745
+
+/-- Minutes from a high tide to the next low tide: half
+the high tide interval, rounded down, 372 minutes. -/
+def highToLowMin : Nat := 745 / 2
+
+/-- Time of the `n`-th high tide after a reference high
+tide at time zero, in minutes. -/
+def highTideTimeMin (n : Nat) : Nat :=
+  n * highTideIntervalMin
+
+/-- Number of high tides in one full semidiurnal cycle
+pair: two. -/
+def highsPerLunarDay : Nat := 2
+
+theorem high_tide_interval : highTideIntervalMin = 745 := rfl
+
+theorem high_to_low_value : highToLowMin = 372 := rfl
+
+/-- The reference high tide is at time zero, the next high
+tide at 745 minutes, and the one after at 1490 minutes. -/
+theorem high_tide_times :
+    highTideTimeMin 0 = 0 ∧
+    highTideTimeMin 1 = 745 ∧
+    highTideTimeMin 2 = 1490 := by
+  decide
+
+/-- Two high tide intervals make 1490 minutes, the length
+of the lunar day in this rounded model. -/
+theorem tide_cycle_two_intervals :
+    2 * highTideIntervalMin = 1490 := rfl
+
+/-- High tide times rise strictly with tide number for
+the tides checked here. -/
+theorem high_tide_time_chain :
+    highTideTimeMin 0 < highTideTimeMin 1 ∧
+    highTideTimeMin 1 < highTideTimeMin 2 := by
+  decide
+
+/-- Each high tide is exactly one interval after the
+previous one. -/
+theorem high_tide_step (n : Nat) :
+    highTideTimeMin (n + 1) = highTideTimeMin n + 745 := by
+  unfold highTideTimeMin highTideIntervalMin
+  omega
+
+/-- A high to low step is shorter than a full high to
+high interval. -/
+theorem high_to_low_shorter : highToLowMin < highTideIntervalMin := by
+  decide
+
+/-! ## Problem 32: Coriolis turn direction
+
+The Coriolis effect turns moving air and water because
+the Earth rotates. In the northern hemisphere the turn is
+to the right of the direction of motion. In the southern
+hemisphere the turn is to the left. At the equator there
+is no sideways turn. -/
+
+inductive Hemisphere where
+  | northern | southern | equator
+  deriving DecidableEq, Repr
+
+inductive TurnDirection where
+  | toRight | toLeft | noTurn
+  deriving DecidableEq, Repr
+
+/-- The Coriolis turn for each hemisphere: right in the
+north, left in the south, and none at the equator. -/
+def coriolisTurn : Hemisphere -> TurnDirection
+  | .northern => .toRight
+  | .southern => .toLeft
+  | .equator => .noTurn
+
+theorem coriolis_northern_right : coriolisTurn .northern = .toRight := rfl
+
+theorem coriolis_southern_left : coriolisTurn .southern = .toLeft := rfl
+
+theorem coriolis_equator_none : coriolisTurn .equator = .noTurn := rfl
+
+/-- The northern and southern turns are opposite: they
+are different, and neither is the no turn case. -/
+theorem coriolis_turns_distinct :
+    coriolisTurn .northern ≠ coriolisTurn .southern ∧
+    coriolisTurn .northern ≠ coriolisTurn .equator ∧
+    coriolisTurn .southern ≠ coriolisTurn .equator := by
+  decide
+
+/-- No hemisphere has both the northern and the southern
+turn: the turn is a single fixed value per hemisphere,
+checked here at the two hemispheres. -/
+theorem coriolis_opposite :
+    coriolisTurn .northern = .toRight ∧
+    coriolisTurn .southern = .toLeft ∧
+    TurnDirection.toRight ≠ TurnDirection.toLeft := by
+  decide
+
+/-! ## Problem 33: Ocean current gyre direction
+
+The large subtropical ocean gyres turn one way in the
+northern hemisphere and the opposite way in the southern
+hemisphere, driven by the winds and the Coriolis turn.
+Northern gyres, like the North Atlantic gyre, turn
+clockwise. Southern gyres, like the South Atlantic gyre,
+turn counterclockwise. -/
+
+inductive GyreRotation where
+  | clockwise | counterclockwise
+  deriving DecidableEq, Repr
+
+inductive GyreHemisphere where
+  | northern | southern
+  deriving DecidableEq, Repr
+
+/-- The rotation of a subtropical gyre in each
+hemisphere: clockwise in the north, counterclockwise in
+the south. -/
+def gyreRotation : GyreHemisphere -> GyreRotation
+  | .northern => .clockwise
+  | .southern => .counterclockwise
+
+theorem gyre_northern_clockwise :
+    gyreRotation .northern = .clockwise := rfl
+
+theorem gyre_southern_counterclockwise :
+    gyreRotation .southern = .counterclockwise := rfl
+
+/-- The two gyre rotations are opposite: clockwise is
+not counterclockwise. -/
+theorem gyre_rotations_opposite :
+    gyreRotation .northern ≠ gyreRotation .southern ∧
+    GyreRotation.clockwise ≠ GyreRotation.counterclockwise := by
+  decide
+
+/-- The gyre rotation matches the Coriolis turn side:
+northern gyres turn clockwise, the same side as the
+northern Coriolis turn to the right, checked here by
+pairing both facts for each hemisphere. -/
+theorem gyre_matches_coriolis :
+    (gyreRotation .northern = .clockwise ∧
+      coriolisTurn .northern = .toRight) ∧
+    (gyreRotation .southern = .counterclockwise ∧
+      coriolisTurn .southern = .toLeft) := by
+  decide
 
 end EarthScience.Core
