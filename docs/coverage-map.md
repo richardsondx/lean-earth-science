@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 17. Other Lean work covers 0. Neither covers (the gap) 33. Total 50.
+Counts: Science in Lean covers 21. Other Lean work covers 0. Neither covers (the gap) 29. Total 50.
 
 ## Minerals and rocks (7)
 
@@ -36,10 +36,10 @@ Counts: Science in Lean covers 17. Other Lean work covers 0. Neither covers (the
 | 15 | Earth layer order and depth | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, EarthLayer, layerRank, layerTopKm, layerBottomKm, layerThicknessKm, earthLayers, layer_top_chain, layers_contiguous, layer_thickness_sum |
 | 16 | Seismic wave shadow zones | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, inPShadow, pWaveArrives, sWaveArrives, waves_arrive_near, waves_absent_in_shadow, shadow_zone_edges, s_absent_in_p_shadow |
 | 17 | Earthquake magnitude energy step | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, quakeEnergyUnits, energy_mag_two, energy_step, energy_two_steps, energy_pos, energy_grows |
-| 18 | Fault slip types | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 19 | Tsunami speed from water depth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 20 | Isostasy balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 21 | Mantle convection cells | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 18 | Fault slip types | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, FaultType, verticalSlipCm, horizontalSlipCm, faultFromVerticalSlip, vertical_slip_chain, classify_own_slip |
+| 19 | Tsunami speed from water depth | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, tsunamiSpeedSq, tsunami_speed_examples, tsunami_speed_sq_deep, tsunami_speed_sq_mono, tsunami_speed_sq_double |
+| 20 | Isostasy balance | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, crustDensityTenth, mantleDensityTenth, rootDepthKm, crustWithRootKm, airy_balance, root_depth_mono, crust_with_root_example |
+| 21 | Mantle convection cells | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, FlowStage, nextFlow, verticalMotion, cellWidthKm, cellsAlong, convection_loop, convection_loop_four_steps, cell_width_equals_depth |
 | 22 | Core heat flow share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
 ## Weathering, soils and rivers (7)
