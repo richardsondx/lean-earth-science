@@ -1153,4 +1153,359 @@ theorem energy_grows (m : Nat) :
   have h := energy_pos m
   omega
 
+/-! ## Problem 18: Fault slip types
+
+Faults are sorted by the direction the hanging wall moves
+relative to the footwall. At a normal fault the hanging wall
+moves down, pulled apart by tension. At a reverse fault the
+hanging wall moves up, pushed together by compression. At a
+strike slip fault the two sides slide past each other
+horizontally, with no vertical movement. Vertical slip is
+recorded in centimetres, positive when the hanging wall
+moves up, and horizontal slip in centimetres. -/
+
+inductive FaultType where
+  | normal | reverse | strikeSlip
+  deriving DecidableEq, Repr
+
+/-- Vertical slip of the hanging wall, in centimetres:
+down at a normal fault, up at a reverse fault, and zero at
+a strike slip fault. -/
+def verticalSlipCm : FaultType -> Int
+  | .normal => -50
+  | .reverse => 50
+  | .strikeSlip => 0
+
+/-- Horizontal slip, in centimetres: only a strike slip
+fault moves horizontally in this simple model. -/
+def horizontalSlipCm : FaultType -> Int
+  | .normal => 0
+  | .reverse => 0
+  | .strikeSlip => 80
+
+/-- True when the fault moves the hanging wall vertically:
+the two dip slip fault types. -/
+def movesVertically : FaultType -> Bool
+  | .normal => true
+  | .reverse => true
+  | .strikeSlip => false
+
+/-- True when the hanging wall rises: a reverse fault only. -/
+def hangingWallRises : FaultType -> Bool
+  | .normal => false
+  | .reverse => true
+  | .strikeSlip => false
+
+/-- True when the hanging wall drops: a normal fault only. -/
+def hangingWallDrops : FaultType -> Bool
+  | .normal => true
+  | .reverse => false
+  | .strikeSlip => false
+
+/-- All three fault slip types. -/
+def faultTypes : List FaultType :=
+  [.normal, .reverse, .strikeSlip]
+
+/-- The fault type fixed by the vertical slip alone, for a
+fault with no horizontal slip: down is normal, up is
+reverse, and no vertical slip is strike slip. -/
+def faultFromVerticalSlip (v : Int) : FaultType :=
+  if v < 0 then .normal
+  else if 0 < v then .reverse
+  else .strikeSlip
+
+theorem fault_type_count : faultTypes.length = 3 := rfl
+
+theorem normal_slip_down : verticalSlipCm .normal = -50 := rfl
+
+theorem reverse_slip_up : verticalSlipCm .reverse = 50 := rfl
+
+theorem strike_slip_no_vertical : verticalSlipCm .strikeSlip = 0 := rfl
+
+theorem strike_slip_horizontal : horizontalSlipCm .strikeSlip = 80 := rfl
+
+/-- The vertical slips are ordered: a normal fault moves
+down, a strike slip fault does not move vertically, and a
+reverse fault moves up. -/
+theorem vertical_slip_chain :
+    verticalSlipCm .normal < verticalSlipCm .strikeSlip ∧
+    verticalSlipCm .strikeSlip < verticalSlipCm .reverse := by
+  decide
+
+theorem normal_hanging_wall_drops : hangingWallDrops .normal = true := rfl
+
+theorem reverse_hanging_wall_rises : hangingWallRises .reverse = true := rfl
+
+theorem strike_slip_moves_horizontally_only :
+    movesVertically .strikeSlip = false ∧
+    horizontalSlipCm .strikeSlip = 80 := by
+  decide
+
+/-- No fault type both raises and drops the hanging wall. -/
+theorem no_rise_and_drop (f : FaultType) :
+    hangingWallRises f = false ∨ hangingWallDrops f = false := by
+  cases f <;> decide
+
+theorem classify_down_slip : faultFromVerticalSlip (-50) = .normal := by
+  decide
+
+theorem classify_up_slip : faultFromVerticalSlip 50 = .reverse := by
+  decide
+
+theorem classify_zero_slip : faultFromVerticalSlip 0 = .strikeSlip := by
+  decide
+
+/-- Classifying each fault type by its own vertical slip
+gives that type back. -/
+theorem classify_own_slip (f : FaultType) :
+    faultFromVerticalSlip (verticalSlipCm f) = f := by
+  cases f <;> decide
+
+/-! ## Problem 19: Tsunami speed from water depth
+
+A tsunami crosses the open ocean as a shallow water wave:
+its speed is fixed by the water depth alone. The square of
+the speed is the gravitational acceleration times the depth,
+speed squared equals g times depth, with g recorded as 10
+metres per second squared. So a tsunami over 4000 metres of
+water moves at about 200 metres per second, and it slows as
+the water shallows near the coast. Depths are in metres and
+speeds in metres per second. -/
+
+/-- The square of the tsunami speed, in metres squared per
+second squared: g times the water depth, with g recorded
+as 10. -/
+def tsunamiSpeedSq (depthM : Nat) : Nat :=
+  10 * depthM
+
+/-- No water means no wave: the squared speed over zero
+depth is zero. -/
+theorem tsunami_speed_sq_at_zero : tsunamiSpeedSq 0 = 0 := rfl
+
+/-- Over 10 metres of water the squared speed is 100, so
+the speed is 10 metres per second. Over 40 metres the
+squared speed is 400, a speed of 20 metres per second,
+and over 90 metres it is 900, a speed of 30 metres per
+second. -/
+theorem tsunami_speed_examples :
+    tsunamiSpeedSq 10 = 10 * 10 ∧
+    tsunamiSpeedSq 40 = 20 * 20 ∧
+    tsunamiSpeedSq 90 = 30 * 30 := by
+  decide
+
+/-- Over 4000 metres of open ocean the squared speed is
+40000, the square of about 200 metres per second. -/
+theorem tsunami_speed_sq_deep : tsunamiSpeedSq 4000 = 40000 := rfl
+
+/-- Squared speed rises strictly with depth for the depths
+checked here: 100, 1000 and 4000 metres. -/
+theorem tsunami_speed_sq_chain :
+    tsunamiSpeedSq 100 < tsunamiSpeedSq 1000 ∧
+    tsunamiSpeedSq 1000 < tsunamiSpeedSq 4000 := by
+  decide
+
+/-- The squared speed never falls as the water deepens. -/
+theorem tsunami_speed_sq_mono (d₁ d₂ : Nat) (h : d₁ ≤ d₂) :
+    tsunamiSpeedSq d₁ ≤ tsunamiSpeedSq d₂ := by
+  unfold tsunamiSpeedSq
+  exact Nat.mul_le_mul_left 10 h
+
+/-- Doubling the depth doubles the squared speed. -/
+theorem tsunami_speed_sq_double (d : Nat) :
+    tsunamiSpeedSq (2 * d) = 2 * tsunamiSpeedSq d := by
+  unfold tsunamiSpeedSq
+  omega
+
+/-- The squared speed at a fixed depth is g times that
+depth, by definition, checked here at 4000 metres. -/
+theorem tsunami_speed_sq_formula (d : Nat) :
+    tsunamiSpeedSq d = 10 * d := rfl
+
+/-! ## Problem 20: Isostasy balance
+
+Blocks of crust float on the denser mantle, like icebergs
+in water: this balance is isostasy. A mountain range has a
+deep root of light crust under it, and the root depth is
+fixed by the height and the two densities. With crust
+density 27 and mantle density 33, both in tenths of a gram
+per cubic centimetre, the Airy root depth is the height
+times 27 divided by the density contrast 6, which is the
+height times 9 divided by 2. Heights and roots are in
+kilometres. -/
+
+/-- Crust density, in tenths of a gram per cubic
+centimetre. -/
+def crustDensityTenth : Nat := 27
+
+/-- Mantle density, in tenths of a gram per cubic
+centimetre. -/
+def mantleDensityTenth : Nat := 33
+
+/-- Airy root depth, in kilometres, under a range of the
+given height: height times 9 divided by 2. -/
+def rootDepthKm (heightKm : Nat) : Nat :=
+  heightKm * 9 / 2
+
+/-- Twice the root depth, in kilometres: height times 9,
+with no division, for the exact balance check. -/
+def rootDepthTimesTwoKm (heightKm : Nat) : Nat :=
+  heightKm * 9
+
+/-- Total crust thickness, in kilometres, under a range:
+normal crust plus the height above it plus the root below
+it. -/
+def crustWithRootKm (normalKm heightKm : Nat) : Nat :=
+  normalKm + heightKm + rootDepthKm heightKm
+
+theorem density_contrast : mantleDensityTenth - crustDensityTenth = 6 := rfl
+
+/-- A range with no height has no root. -/
+theorem root_at_zero : rootDepthKm 0 = 0 := rfl
+
+/-- A 2 kilometre range has a 9 kilometre root, and a 4
+kilometre range has an 18 kilometre root. -/
+theorem root_depth_examples :
+    rootDepthKm 2 = 9 ∧ rootDepthKm 4 = 18 := by
+  decide
+
+/-- Root depth rises strictly with height for the heights
+checked here: 2, 4 and 8 kilometres. -/
+theorem root_depth_chain :
+    rootDepthKm 2 < rootDepthKm 4 ∧
+    rootDepthKm 4 < rootDepthKm 8 := by
+  decide
+
+/-- The root never gets shallower as the range gets
+higher. -/
+theorem root_depth_mono (h₁ h₂ : Nat) (h : h₁ ≤ h₂) :
+    rootDepthKm h₁ ≤ rootDepthKm h₂ := by
+  unfold rootDepthKm
+  exact Nat.div_le_div_right (Nat.mul_le_mul_right 9 h)
+
+/-- The exact Airy balance, with the root doubled to avoid
+fractions: the density contrast times twice the root
+equals twice the crust density times the height. Both
+sides are 54 times the height. -/
+theorem airy_balance (h : Nat) :
+    (mantleDensityTenth - crustDensityTenth) * rootDepthTimesTwoKm h
+      = 2 * crustDensityTenth * h := by
+  unfold mantleDensityTenth crustDensityTenth rootDepthTimesTwoKm
+  omega
+
+/-- Under a 4 kilometre range on normal 35 kilometre crust,
+the crust runs 57 kilometres from the peak to the bottom
+of the root. -/
+theorem crust_with_root_example : crustWithRootKm 35 4 = 57 := rfl
+
+/-- With no range there is no root and no extra height:
+the crust keeps its normal thickness. -/
+theorem crust_with_root_flat (n : Nat) : crustWithRootKm n 0 = n := by
+  unfold crustWithRootKm rootDepthKm
+  omega
+
+/-! ## Problem 21: Mantle convection cells
+
+The mantle moves in slow convection cells: hot material
+rises on one side of a cell, moves sideways under the
+crust, cools and sinks on the other side, then moves back
+along the bottom to complete the loop. A cell is about as
+wide as it is deep, so its width equals its depth, and a
+row of cells along a given distance holds that distance
+divided by the cell depth many cells. The full mantle
+depth used here is 2900 kilometres. -/
+
+inductive FlowStage where
+  | risingHot | movingTop | sinkingCold | movingBottom
+  deriving DecidableEq, Repr
+
+/-- The next stage in the convection loop: rising material
+moves along the top, then sinks, then returns along the
+bottom, then rises again. -/
+def nextFlow : FlowStage -> FlowStage
+  | .risingHot => .movingTop
+  | .movingTop => .sinkingCold
+  | .sinkingCold => .movingBottom
+  | .movingBottom => .risingHot
+
+/-- Vertical motion of each stage: up for rising material,
+down for sinking material, and zero for the two sideways
+stages. -/
+def verticalMotion : FlowStage -> Int
+  | .risingHot => 1
+  | .movingTop => 0
+  | .sinkingCold => -1
+  | .movingBottom => 0
+
+/-- Width of a convection cell, in kilometres: equal to
+its depth, an aspect ratio of one. -/
+def cellWidthKm (depthKm : Nat) : Nat :=
+  depthKm
+
+/-- Number of whole convection cells of the given depth
+along a distance, in kilometres. -/
+def cellsAlong (distanceKm depthKm : Nat) : Nat :=
+  distanceKm / depthKm
+
+/-- The four stages of the convection loop, in loop
+order. -/
+def flowLoop : List FlowStage :=
+  [.risingHot, .movingTop, .sinkingCold, .movingBottom]
+
+theorem flow_loop_count : flowLoop.length = 4 := rfl
+
+/-- The convection loop, step by step: each stage is
+followed by the next one, and the last stage returns to
+the first. -/
+theorem convection_loop :
+    nextFlow .risingHot = .movingTop ∧
+    nextFlow .movingTop = .sinkingCold ∧
+    nextFlow .sinkingCold = .movingBottom ∧
+    nextFlow .movingBottom = .risingHot := by
+  decide
+
+/-- Four steps round the loop bring every stage back to
+itself. -/
+theorem convection_loop_four_steps (s : FlowStage) :
+    nextFlow (nextFlow (nextFlow (nextFlow s))) = s := by
+  cases s <;> rfl
+
+/-- No stage is followed by itself: the loop always moves
+on. -/
+theorem no_self_next_flow (s : FlowStage) : nextFlow s ≠ s := by
+  cases s <;> decide
+
+theorem rising_moves_up : verticalMotion .risingHot = 1 := rfl
+
+theorem sinking_moves_down : verticalMotion .sinkingCold = -1 := rfl
+
+/-- Rising material moves up and sinking material moves
+down, and the two sideways stages have no vertical
+motion. -/
+theorem vertical_motion_order :
+    verticalMotion .sinkingCold < verticalMotion .movingTop ∧
+    verticalMotion .movingTop < verticalMotion .risingHot ∧
+    verticalMotion .movingBottom = 0 := by
+  decide
+
+/-- A cell is exactly as wide as it is deep, at any
+depth. -/
+theorem cell_width_equals_depth (d : Nat) : cellWidthKm d = d := rfl
+
+/-- A whole mantle cell, 2900 kilometres deep, is 2900
+kilometres wide. -/
+theorem mantle_cell_width : cellWidthKm 2900 = 2900 := rfl
+
+/-- Four whole mantle cells fit along 11600 kilometres,
+and one cell fits along its own width. -/
+theorem cells_along_examples :
+    cellsAlong 11600 2900 = 4 ∧ cellsAlong 2900 2900 = 1 := by
+  decide
+
+/-- More distance never holds fewer cells, at a fixed
+cell depth. -/
+theorem cells_along_mono (a b d : Nat) (h : a ≤ b) :
+    cellsAlong a d ≤ cellsAlong b d := by
+  unfold cellsAlong
+  exact Nat.div_le_div_right h
+
 end EarthScience.Core
