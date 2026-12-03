@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 29. Other Lean work covers 0. Neither covers (the gap) 21. Total 50.
+Counts: Science in Lean covers 33. Other Lean work covers 0. Neither covers (the gap) 17. Total 50.
 
 ## Minerals and rocks (7)
 
@@ -58,10 +58,10 @@ Counts: Science in Lean covers 29. Other Lean work covers 0. Neither covers (the
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 30 | Ocean layer temperature order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 31 | Tide cycle timing | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 32 | Coriolis turn direction | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 33 | Ocean current gyre direction | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 30 | Ocean layer temperature order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, OceanLayer, oceanLayerTempC, oceanLayers, ocean_temp_chain, ocean_temp_bounds |
+| 31 | Tide cycle timing | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, highTideIntervalMin, highTideTimeMin, high_tide_times, tide_cycle_two_intervals, high_tide_step |
+| 32 | Coriolis turn direction | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, Hemisphere, TurnDirection, coriolisTurn, coriolis_northern_right, coriolis_southern_left, coriolis_turns_distinct |
+| 33 | Ocean current gyre direction | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, GyreRotation, gyreRotation, gyre_northern_clockwise, gyre_southern_counterclockwise, gyre_rotations_opposite, gyre_matches_coriolis |
 | 34 | Salinity from evaporation balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 35 | Wave height from fetch | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 36 | Air pressure drop with height | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
