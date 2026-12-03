@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 41. Other Lean work covers 0. Neither covers (the gap) 9. Total 50.
+Counts: Science in Lean covers 45. Other Lean work covers 0. Neither covers (the gap) 5. Total 50.
 
 ## Minerals and rocks (7)
 
@@ -75,15 +75,15 @@ Counts: Science in Lean covers 41. Other Lean work covers 0. Neither covers (the
 | 39 | Radiometric decay dating | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03, parentRemaining, daughterFormed, parent_remaining_examples, parent_remaining_chain, parent_remaining_of_multiple, daughter_formed_example |
 | 40 | Half-life age equation | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03, halfLifeAgeYears, remainingDenominator, halfLivesElapsed, half_life_age_carbon_example, half_life_age_mono, remaining_denominator_step, half_lives_elapsed_of_multiple |
 | 41 | Fossil succession order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03, FossilFauna, fossilRank, fossilSuccession, faunaOlderThan, fossil_order_chain, fossil_rank_bounds, fauna_older_iff_rank |
-| 42 | Unconformity time gap | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 43 | Sea level from ice volume | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 42 | Unconformity time gap | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, unconformityGapMyr, hasUnconformity, unconformity_gap_example, unconformity_gap_zero, unconformity_gap_add_back, unconformity_gap_mono |
+| 43 | Sea level from ice volume | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, seaLevelRise, sea_level_rise_no_ice, sea_level_rise_example, sea_level_rise_of_multiple, sea_level_rise_double, sea_level_rise_mono |
 
 ## Hazards, maps and planets (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 44 | Landslide slope threshold | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 45 | Volcano explosivity index order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 44 | Landslide slope threshold | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, landslideThresholdDeg, landslideLikely, slopeStable, slopeExcessDeg, slope_threshold_boundary, landslide_likely_mono |
+| 45 | Volcano explosivity index order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, VeiClass, veiIndex, veiVolumeScale, veiScale, veiBigger, vei_order_chain, vei_index_bounds, vei_no_self_bigger |
 | 46 | Remote sensing band ratio | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 47 | Map projection distortion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 48 | Contour line elevation rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |

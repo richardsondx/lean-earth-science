@@ -25,6 +25,10 @@ Lean core only. Every proof is complete.
 39. Radiometric decay dating
 40. Half-life age equation
 41. Fossil succession order
+42. Unconformity time gap
+43. Sea level from ice volume
+44. Landslide slope threshold
+45. Volcano explosivity index order
 -/
 
 namespace EarthScience.Core
@@ -2857,5 +2861,262 @@ theorem ammonite_between :
     faunaOlderThan .ammonite .mammal = true ∧
     faunaOlderThan .trilobite .ammonite = true := by
   decide
+
+/-! ## Problem 42: Unconformity time gap
+
+An unconformity is a buried erosion surface where rock is
+missing from the record. The time gap is the age of the rock
+below the surface minus the age of the rock above it, both in
+millions of years: the missing time is the difference between
+the two ages. Where the ages match there is no gap, and a
+bigger age difference below means a bigger gap. -/
+
+/-- Time gap at an unconformity, in millions of years: the
+age of the rock below minus the age of the rock above. -/
+def unconformityGapMyr (belowMyr aboveMyr : Nat) : Nat :=
+  belowMyr - aboveMyr
+
+/-- True when there is an unconformity: the rock below is
+strictly older than the rock above. -/
+def hasUnconformity (belowMyr aboveMyr : Nat) : Bool :=
+  aboveMyr < belowMyr
+
+/-- Rock 500 million years old below rock 300 million years
+old leaves a gap of 200 million years. -/
+theorem unconformity_gap_example : unconformityGapMyr 500 300 = 200 := rfl
+
+/-- Where the ages match there is no gap. -/
+theorem unconformity_gap_zero (a : Nat) : unconformityGapMyr a a = 0 := by
+  unfold unconformityGapMyr
+  exact Nat.sub_self a
+
+/-- With no rock above yet counted, the gap is the full age
+of the rock below. -/
+theorem unconformity_gap_no_above (a : Nat) : unconformityGapMyr a 0 = a := by
+  unfold unconformityGapMyr
+  exact Nat.sub_zero a
+
+/-- The example pair does have an unconformity, and a pair
+with equal ages does not. -/
+theorem unconformity_present_and_absent :
+    hasUnconformity 500 300 = true ∧ hasUnconformity 300 300 = false := by
+  decide
+
+/-- The gap plus the age above gives back the age below,
+whenever the rock above is no older than the rock below. -/
+theorem unconformity_gap_add_back (b a : Nat) (h : a ≤ b) :
+    unconformityGapMyr b a + a = b := by
+  unfold unconformityGapMyr
+  exact Nat.sub_add_cancel h
+
+/-- An older layer below means a gap at least as large, at
+a fixed age above. -/
+theorem unconformity_gap_mono (b₁ b₂ a : Nat) (h : b₁ ≤ b₂) :
+    unconformityGapMyr b₁ a ≤ unconformityGapMyr b₂ a := by
+  unfold unconformityGapMyr
+  exact Nat.sub_le_sub_right h a
+
+/-! ## Problem 43: Sea level from ice volume
+
+When land ice melts, its water spreads over the oceans and
+sea level rises. The rise is the melted ice volume divided
+by the ocean area: rise in metres is volume in cubic
+kilometres divided by area in thousands of square
+kilometres, in the scaled units used here. No melted ice
+means no rise, and twice the ice means twice the rise. -/
+
+/-- Sea level rise, in the scaled units used here: melted
+ice volume divided by ocean area. -/
+def seaLevelRise (iceVolume oceanArea : Nat) : Nat :=
+  iceVolume / oceanArea
+
+/-- No melted ice means no sea level rise, at any ocean
+area. -/
+theorem sea_level_rise_no_ice (a : Nat) : seaLevelRise 0 a = 0 := by
+  unfold seaLevelRise
+  exact Nat.zero_div a
+
+/-- Ice volume 1000 over ocean area 10 gives a rise of
+100. -/
+theorem sea_level_rise_example : seaLevelRise 1000 10 = 100 := rfl
+
+/-- Ice volume 360 over ocean area 12 gives a rise of
+30. -/
+theorem sea_level_rise_example_two : seaLevelRise 360 12 = 30 := rfl
+
+/-- In general, an ice volume that is `k` times the ocean
+area gives a rise of exactly `k`, whenever the area is
+positive. -/
+theorem sea_level_rise_of_multiple (k a : Nat) (ha : 0 < a) :
+    seaLevelRise (k * a) a = k := by
+  unfold seaLevelRise
+  exact Nat.mul_div_cancel k ha
+
+/-- Doubling the melted ice doubles the rise, for ice
+volumes that are whole multiples of the ocean area. -/
+theorem sea_level_rise_double (k a : Nat) (ha : 0 < a) :
+    seaLevelRise (2 * (k * a)) a = 2 * k := by
+  have h : 2 * (k * a) = (2 * k) * a := by
+    calc 2 * (k * a) = 2 * k * a := by rw [Nat.mul_assoc]
+    _ = (2 * k) * a := rfl
+  rw [h]
+  exact sea_level_rise_of_multiple (2 * k) a ha
+
+/-- More melted ice never gives a smaller rise, at a fixed
+ocean area. -/
+theorem sea_level_rise_mono (v₁ v₂ a : Nat) (h : v₁ ≤ v₂) :
+    seaLevelRise v₁ a ≤ seaLevelRise v₂ a := by
+  unfold seaLevelRise
+  exact Nat.div_le_div_right h
+
+/-! ## Problem 44: Landslide slope threshold
+
+Loose material on a slope holds up to a threshold angle,
+the angle of repose, recorded here as 30 degrees. A slope
+below the threshold is stable, and a slope at or above the
+threshold can slide: that is where landslides start. A
+steeper slope past the threshold stays at risk, and the
+amount by which a slope passes the threshold grows with
+the slope angle. -/
+
+/-- The landslide threshold angle, in degrees: the angle
+of repose used here. -/
+def landslideThresholdDeg : Nat := 30
+
+/-- True when a slope of the given angle, in degrees, is
+at or above the threshold and can slide. -/
+def landslideLikely (angleDeg : Nat) : Bool :=
+  landslideThresholdDeg ≤ angleDeg
+
+/-- True when a slope of the given angle, in degrees, is
+below the threshold and stable. -/
+def slopeStable (angleDeg : Nat) : Bool :=
+  angleDeg < landslideThresholdDeg
+
+/-- How far a slope angle passes the threshold, in
+degrees: zero for a stable slope. -/
+def slopeExcessDeg (angleDeg : Nat) : Nat :=
+  angleDeg - landslideThresholdDeg
+
+/-- A gentle slope of 20 degrees is stable and not likely
+to slide. -/
+theorem slope_stable_example :
+    slopeStable 20 = true ∧ landslideLikely 20 = false := by
+  decide
+
+/-- A steep slope of 45 degrees can slide and is not
+stable. -/
+theorem slope_slide_example :
+    landslideLikely 45 = true ∧ slopeStable 45 = false := by
+  decide
+
+/-- The threshold itself is the boundary: 30 degrees can
+slide, and 29 degrees is still stable. -/
+theorem slope_threshold_boundary :
+    landslideLikely 30 = true ∧ slopeStable 29 = true ∧
+    landslideLikely 29 = false := by
+  decide
+
+/-- A slope of 45 degrees passes the threshold by 15
+degrees, and a stable slope passes it by zero. -/
+theorem slope_excess_examples :
+    slopeExcessDeg 45 = 15 ∧ slopeExcessDeg 20 = 0 := by
+  decide
+
+/-- Any slope at or beyond a slope that can slide can
+slide too: risk never falls as a slope steepens past the
+threshold. -/
+theorem landslide_likely_mono (a b : Nat) (h : a ≤ b)
+    (ha : landslideLikely a = true) : landslideLikely b = true := by
+  unfold landslideLikely at *
+  exact decide_eq_true (Nat.le_trans (of_decide_eq_true ha) h)
+
+/-- A slope is stable exactly when it is not likely to
+slide, checked here at the boundary angles 29 and 30. -/
+theorem slope_stable_iff_not_likely :
+    (slopeStable 29 = true ∧ landslideLikely 29 = false) ∧
+    (slopeStable 30 = false ∧ landslideLikely 30 = true) := by
+  decide
+
+/-! ## Problem 45: Volcano explosivity index order
+
+The volcano explosivity index, VEI, runs from 0 to 8 and
+ranks eruptions by the volume of material they throw out.
+The scale is logarithmic: each whole step up multiplies
+the volume scale by 10, so a VEI 5 eruption is on a volume
+scale ten times a VEI 4 eruption and a hundred times a
+VEI 3 eruption. Higher index always means a bigger
+eruption, and no eruption ranks above VEI 8 here. -/
+
+inductive VeiClass where
+  | vei0 | vei1 | vei2 | vei3 | vei4 | vei5 | vei6 | vei7 | vei8
+  deriving DecidableEq, Repr
+
+/-- The VEI number of a class: 0 for the smallest eruptions
+to 8 for the largest. -/
+def veiIndex : VeiClass -> Nat
+  | .vei0 => 0
+  | .vei1 => 1
+  | .vei2 => 2
+  | .vei3 => 3
+  | .vei4 => 4
+  | .vei5 => 5
+  | .vei6 => 6
+  | .vei7 => 7
+  | .vei8 => 8
+
+/-- Volume scale of a class: 10 to the power of its VEI
+number, so each step up multiplies the scale by 10. -/
+def veiVolumeScale (c : VeiClass) : Nat :=
+  10 ^ veiIndex c
+
+/-- All nine VEI classes, in rising order. -/
+def veiScale : List VeiClass :=
+  [.vei0, .vei1, .vei2, .vei3, .vei4, .vei5, .vei6, .vei7, .vei8]
+
+/-- True when the first class is a strictly bigger eruption
+than the second: its VEI number is strictly higher. -/
+def veiBigger (a b : VeiClass) : Bool :=
+  veiIndex b < veiIndex a
+
+theorem vei_scale_count : veiScale.length = 9 := rfl
+
+theorem vei_index_top : veiIndex .vei8 = 8 := rfl
+
+theorem vei_index_bottom : veiIndex .vei0 = 0 := rfl
+
+/-- The full VEI order as one strict chain, from VEI 0 up
+to VEI 8. -/
+theorem vei_order_chain :
+    veiIndex .vei0 < veiIndex .vei1 ∧
+    veiIndex .vei1 < veiIndex .vei2 ∧
+    veiIndex .vei2 < veiIndex .vei3 ∧
+    veiIndex .vei3 < veiIndex .vei4 ∧
+    veiIndex .vei4 < veiIndex .vei5 ∧
+    veiIndex .vei5 < veiIndex .vei6 ∧
+    veiIndex .vei6 < veiIndex .vei7 ∧
+    veiIndex .vei7 < veiIndex .vei8 := by
+  decide
+
+/-- Every VEI number lies between 0 and 8. -/
+theorem vei_index_bounds (c : VeiClass) : veiIndex c ≤ 8 := by
+  cases c <;> decide
+
+/-- The volume scale steps: VEI 0 has scale 1, VEI 1 has
+scale 10, and VEI 2 has scale 100. -/
+theorem vei_volume_scale_examples :
+    veiVolumeScale .vei0 = 1 ∧ veiVolumeScale .vei1 = 10 ∧
+    veiVolumeScale .vei2 = 100 := by
+  decide
+
+/-- A VEI 5 eruption is bigger than a VEI 3 eruption, and
+a VEI 3 eruption is not bigger than a VEI 5 eruption. -/
+theorem vei_five_bigger_than_three :
+    veiBigger .vei5 .vei3 = true ∧ veiBigger .vei3 .vei5 = false := by
+  decide
+
+/-- No eruption class is bigger than itself. -/
+theorem vei_no_self_bigger (c : VeiClass) : veiBigger c c = false := by
+  cases c <;> rfl
 
 end EarthScience.Core
