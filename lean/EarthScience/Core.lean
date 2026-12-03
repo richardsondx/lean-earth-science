@@ -17,6 +17,10 @@ Lean core only. Every proof is complete.
 31. Tide cycle timing
 32. Coriolis turn direction
 33. Ocean current gyre direction
+34. Salinity from evaporation balance
+35. Wave height from fetch
+36. Air pressure drop with height
+37. Glacier mass balance sign
 -/
 
 namespace EarthScience.Core
@@ -2231,6 +2235,272 @@ theorem gyre_matches_coriolis :
       coriolisTurn .northern = .toRight) ∧
     (gyreRotation .southern = .counterclockwise ∧
       coriolisTurn .southern = .toLeft) := by
+  decide
+
+/-! ## Problem 34: Salinity from evaporation balance
+
+Salinity is the mass of dissolved salt per thousand parts
+of water, in parts per thousand. Evaporation removes pure
+water and leaves the salt behind, so the same salt sits in
+less water and the salinity rises. Rain and inflow add pure
+water and lower it again. The water left after a balance
+step is the starting water plus precipitation minus
+evaporation, all in grams for a one kilogram sample. -/
+
+/-- Salinity in parts per thousand: salt in grams times
+1000 divided by the water mass in grams. -/
+def salinityPpt (saltGrams waterGrams : Nat) : Nat :=
+  saltGrams * 1000 / waterGrams
+
+/-- Water left, in grams, after evaporation and
+precipitation act on a starting mass of water. -/
+def waterAfterBalance (waterGrams evaporationGrams precipitationGrams : Nat) : Nat :=
+  waterGrams + precipitationGrams - evaporationGrams
+
+/-- Salinity after an evaporation balance step: the salt
+is unchanged, only the water mass changes. -/
+def salinityAfterBalance (saltGrams waterGrams evaporationGrams precipitationGrams : Nat) : Nat :=
+  salinityPpt saltGrams (waterAfterBalance waterGrams evaporationGrams precipitationGrams)
+
+/-- Ordinary seawater: 35 grams of salt in 1000 grams of
+water is 35 parts per thousand. -/
+theorem salinity_example : salinityPpt 35 1000 = 35 := rfl
+
+/-- The same salt in half the water is twice as salty:
+35 grams in 500 grams of water is 70 parts per thousand. -/
+theorem salinity_half_water : salinityPpt 35 500 = 70 := rfl
+
+/-- With no evaporation and no precipitation the water
+mass is unchanged, at any starting mass. -/
+theorem water_after_no_change (w : Nat) : waterAfterBalance w 0 0 = w := by
+  unfold waterAfterBalance
+  omega
+
+/-- Evaporating 500 grams from 1000 grams, with no rain,
+leaves 500 grams of water. Equal evaporation and rain
+leave the water mass unchanged. -/
+theorem water_after_balance_examples :
+    waterAfterBalance 1000 500 0 = 500 ∧
+    waterAfterBalance 1000 200 200 = 1000 := by
+  decide
+
+/-- Evaporation raises the salinity of the seawater
+sample from 35 to 70 parts per thousand, and rain that
+replaces the lost water brings it back to 35. -/
+theorem salinity_after_evaporation :
+    salinityAfterBalance 35 1000 500 0 = 70 ∧
+    salinityAfterBalance 35 1000 500 500 = 35 := by
+  decide
+
+/-- Salinity rises strictly along the evaporation steps
+checked here: no loss, a quarter lost, and half lost. -/
+theorem salinity_rises_with_evaporation :
+    salinityAfterBalance 35 1000 0 0 <
+      salinityAfterBalance 35 1000 250 0 ∧
+    salinityAfterBalance 35 1000 250 0 <
+      salinityAfterBalance 35 1000 500 0 := by
+  decide
+
+/-- More salt in the same water never gives lower
+salinity. -/
+theorem salinity_mono_salt (s₁ s₂ w : Nat) (h : s₁ ≤ s₂) :
+    salinityPpt s₁ w ≤ salinityPpt s₂ w := by
+  unfold salinityPpt
+  exact Nat.div_le_div_right (Nat.mul_le_mul_right 1000 h)
+
+/-! ## Problem 35: Wave height from fetch
+
+The fetch is the distance the wind blows over open water
+in one direction. A longer fetch lets the wind feed more
+energy into the waves, so fetch limited waves grow with
+the fetch: no fetch means no waves, and a longer fetch
+never gives smaller waves. In this simple model the wave
+height in metres is the fetch in kilometres divided by
+50, so 50 kilometres of fetch builds 1 metre waves. -/
+
+/-- Wave height in metres for a fetch in kilometres:
+the fetch divided by 50. -/
+def waveHeightM (fetchKm : Nat) : Nat :=
+  fetchKm / 50
+
+/-- No fetch means no waves. -/
+theorem wave_height_zero_fetch : waveHeightM 0 = 0 := rfl
+
+/-- A fetch of 100 kilometres builds 2 metre waves, and
+a fetch of 200 kilometres builds 4 metre waves. -/
+theorem wave_height_example :
+    waveHeightM 100 = 2 ∧ waveHeightM 200 = 4 := by
+  decide
+
+/-- Wave height rises strictly with fetch for the
+fetches checked here: 50, 100 and 200 kilometres. -/
+theorem wave_height_chain :
+    waveHeightM 50 < waveHeightM 100 ∧
+    waveHeightM 100 < waveHeightM 200 := by
+  decide
+
+/-- A longer fetch never gives smaller waves. -/
+theorem wave_height_mono (f₁ f₂ : Nat) (h : f₁ ≤ f₂) :
+    waveHeightM f₁ ≤ waveHeightM f₂ := by
+  unfold waveHeightM
+  exact Nat.div_le_div_right h
+
+/-- A fetch that is `k` times 50 kilometres builds waves
+of exactly `k` metres. -/
+theorem wave_height_of_multiple (k : Nat) :
+    waveHeightM (k * 50) = k := by
+  unfold waveHeightM
+  exact Nat.mul_div_cancel k (by decide)
+
+/-- Doubling the fetch doubles the wave height, for a
+fetch that is a whole multiple of 50 kilometres. -/
+theorem wave_height_double (k : Nat) :
+    waveHeightM (2 * (k * 50)) = 2 * k := by
+  have h : 2 * (k * 50) = (2 * k) * 50 := by omega
+  rw [h]
+  exact wave_height_of_multiple (2 * k)
+
+/-! ## Problem 36: Air pressure drop with height
+
+Air pressure falls with height, because there is less air
+above pressing down. Near the ground the drop is about
+1 hectopascal for every 8 metres climbed, in this simple
+model the drop in hectopascals is the height in metres
+divided by 8. Sea level pressure is 1013 hectopascals,
+so pressure at a height is 1013 minus the drop. -/
+
+/-- Pressure drop in hectopascals at a height in metres:
+the height divided by 8. -/
+def pressureDropHPa (heightM : Nat) : Nat :=
+  heightM / 8
+
+/-- Air pressure in hectopascals at a height in metres:
+sea level pressure 1013 minus the drop. -/
+def airPressureHPa (heightM : Nat) : Nat :=
+  1013 - pressureDropHPa heightM
+
+/-- At sea level the pressure is the full 1013
+hectopascals, and the drop is zero. -/
+theorem pressure_at_sea_level :
+    airPressureHPa 0 = 1013 ∧ pressureDropHPa 0 = 0 := by
+  decide
+
+/-- At 800 metres the drop is 100 hectopascals and the
+pressure is 913 hectopascals. -/
+theorem pressure_example :
+    pressureDropHPa 800 = 100 ∧ airPressureHPa 800 = 913 := by
+  decide
+
+/-- Pressure falls strictly with height for the heights
+checked here: sea level, 800 and 1600 metres. -/
+theorem pressure_chain :
+    airPressureHPa 1600 < airPressureHPa 800 ∧
+    airPressureHPa 800 < airPressureHPa 0 := by
+  decide
+
+/-- The drop never falls as height rises. -/
+theorem pressure_drop_mono (h₁ h₂ : Nat) (h : h₁ ≤ h₂) :
+    pressureDropHPa h₁ ≤ pressureDropHPa h₂ := by
+  unfold pressureDropHPa
+  exact Nat.div_le_div_right h
+
+/-- Higher ground never has higher pressure: pressure is
+nonincreasing with height. -/
+theorem pressure_mono (h₁ h₂ : Nat) (h : h₁ ≤ h₂) :
+    airPressureHPa h₂ ≤ airPressureHPa h₁ := by
+  unfold airPressureHPa
+  exact Nat.sub_le_sub_left (pressure_drop_mono h₁ h₂ h) 1013
+
+/-- A height that is `k` times 8 metres gives a drop of
+exactly `k` hectopascals. -/
+theorem pressure_drop_of_multiple (k : Nat) :
+    pressureDropHPa (k * 8) = k := by
+  unfold pressureDropHPa
+  exact Nat.mul_div_cancel k (by decide)
+
+/-! ## Problem 37: Glacier mass balance sign
+
+A glacier gains ice by snowfall and accumulation, and
+loses ice by melting and calving, called ablation. The
+mass balance is accumulation minus ablation, here in
+centimetres of water equivalent per year. A positive
+balance means the glacier gains mass, a negative balance
+means it loses mass, and a zero balance means it is
+steady. The sign of the balance is the sign of the
+difference, nothing else. -/
+
+/-- Mass balance in centimetres of water equivalent:
+accumulation minus ablation, as an integer so the sign
+is kept. -/
+def glacierBalanceCm (accumulationCm ablationCm : Nat) : Int :=
+  (accumulationCm : Int) - ablationCm
+
+inductive GlacierTrend where
+  | gaining | losing | steady
+  deriving DecidableEq, Repr
+
+/-- The trend fixed by the two rates: gaining when
+accumulation is strictly higher, losing when ablation
+is strictly higher, and steady when they are equal. -/
+def glacierTrend (accumulationCm ablationCm : Nat) : GlacierTrend :=
+  if ablationCm < accumulationCm then .gaining
+  else if accumulationCm < ablationCm then .losing
+  else .steady
+
+/-- Accumulation 80 against ablation 50 gives a balance
+of plus 30 centimetres: the glacier gains mass. -/
+theorem glacier_balance_positive : glacierBalanceCm 80 50 = 30 := by
+  decide
+
+/-- Accumulation 40 against ablation 70 gives a balance
+of minus 30 centimetres: the glacier loses mass. -/
+theorem glacier_balance_negative : glacierBalanceCm 40 70 = -30 := by
+  decide
+
+/-- Equal accumulation and ablation give a zero balance,
+at any rate. -/
+theorem glacier_balance_zero (n : Nat) : glacierBalanceCm n n = 0 := by
+  unfold glacierBalanceCm
+  simp
+
+/-- The sign of the balance follows the two rates:
+more accumulation than ablation means a positive
+balance, and more ablation means a negative one. -/
+theorem glacier_balance_sign (a b : Nat) :
+    (b < a → 0 < glacierBalanceCm a b) ∧
+    (a < b → glacierBalanceCm a b < 0) := by
+  constructor
+  · intro h
+    unfold glacierBalanceCm
+    omega
+  · intro h
+    unfold glacierBalanceCm
+    omega
+
+theorem glacier_gaining : glacierTrend 80 50 = .gaining := by
+  decide
+
+theorem glacier_losing : glacierTrend 40 70 = .losing := by
+  decide
+
+theorem glacier_steady : glacierTrend 60 60 = .steady := by
+  decide
+
+/-- The three trends are different from each other. -/
+theorem glacier_trends_distinct :
+    GlacierTrend.gaining ≠ GlacierTrend.losing ∧
+    GlacierTrend.losing ≠ GlacierTrend.steady ∧
+    GlacierTrend.gaining ≠ GlacierTrend.steady := by
+  decide
+
+/-- Classifying by the trend agrees with the sign of
+the balance for the three cases checked here: gaining
+has a positive balance, losing a negative one, and
+steady a zero balance. -/
+theorem glacier_trend_matches_balance_sign :
+    (glacierTrend 80 50 = .gaining ∧ 0 < glacierBalanceCm 80 50) ∧
+    (glacierTrend 40 70 = .losing ∧ glacierBalanceCm 40 70 < 0) ∧
+    (glacierTrend 60 60 = .steady ∧ glacierBalanceCm 60 60 = 0) := by
   decide
 
 end EarthScience.Core
