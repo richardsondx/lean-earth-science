@@ -29,6 +29,11 @@ Lean core only. Every proof is complete.
 43. Sea level from ice volume
 44. Landslide slope threshold
 45. Volcano explosivity index order
+46. Remote sensing band ratio
+47. Map projection distortion
+48. Contour line elevation rule
+49. Planetary crust types
+50. Impact crater scaling
 -/
 
 namespace EarthScience.Core
@@ -3118,5 +3123,387 @@ theorem vei_five_bigger_than_three :
 /-- No eruption class is bigger than itself. -/
 theorem vei_no_self_bigger (c : VeiClass) : veiBigger c c = false := by
   cases c <;> rfl
+
+/-! ## Problem 46: Remote sensing band ratio
+
+Satellites measure reflected light in separate wavelength
+bands. Healthy vegetation reflects strongly in the near
+infrared and absorbs red light for photosynthesis, so the
+ratio of the near infrared reflectance to the red
+reflectance is a simple vegetation signal: bare soil and
+water give a ratio near 1, while dense green vegetation
+gives a ratio of 2 or more. Reflectances are recorded in
+whole percent, and the band ratio is the near infrared
+value divided by the red value. -/
+
+/-- The band ratio: near infrared reflectance divided by
+red reflectance, both in whole percent. -/
+def bandRatio (nearInfrared red : Nat) : Nat :=
+  nearInfrared / red
+
+/-- The band difference: near infrared minus red, the
+numerator signal behind ratio vegetation indices. -/
+def bandDifference (nearInfrared red : Nat) : Nat :=
+  nearInfrared - red
+
+/-- True when the band ratio marks dense vegetation: the
+ratio is at least 2, so the surface reflects at least
+twice as much near infrared as red. -/
+def denseVegetation (nearInfrared red : Nat) : Bool :=
+  2 ≤ bandRatio nearInfrared red
+
+/-- Dense vegetation: reflectances 80 and 20 give ratio 4. -/
+theorem band_ratio_example : bandRatio 80 20 = 4 := rfl
+
+/-- Bare ground: reflectances 30 and 25 give ratio 1. -/
+theorem band_ratio_bare_example : bandRatio 30 25 = 1 := rfl
+
+/-- In general, a near infrared value that is `k` times the
+red value gives band ratio exactly `k`, whenever the red
+value is positive. -/
+theorem band_ratio_of_multiple (k r : Nat) (hr : 0 < r) :
+    bandRatio (k * r) r = k := by
+  unfold bandRatio
+  exact Nat.mul_div_cancel k hr
+
+/-- Doubling the near infrared reflectance at a fixed
+positive red value doubles the band ratio, for reflectances
+that are whole multiples of the red value. -/
+theorem band_ratio_double (k r : Nat) (hr : 0 < r) :
+    bandRatio (2 * (k * r)) r = 2 * k := by
+  have h : 2 * (k * r) = (2 * k) * r := by
+    calc 2 * (k * r) = 2 * k * r := by rw [Nat.mul_assoc]
+    _ = (2 * k) * r := rfl
+  rw [h]
+  exact band_ratio_of_multiple (2 * k) r hr
+
+/-- The band ratio never falls as the near infrared
+reflectance rises, at a fixed red value. -/
+theorem band_ratio_mono (n₁ n₂ r : Nat) (h : n₁ ≤ n₂) :
+    bandRatio n₁ r ≤ bandRatio n₂ r := by
+  unfold bandRatio
+  exact Nat.div_le_div_right h
+
+/-- The example surface with reflectances 80 and 20 is
+dense vegetation, and the bare ground example is not. -/
+theorem dense_vegetation_examples :
+    denseVegetation 80 20 = true ∧
+    denseVegetation 30 25 = false := by
+  decide
+
+/-- The band difference of the dense vegetation example is
+60: near infrared exceeds red by 60 points. -/
+theorem band_difference_example : bandDifference 80 20 = 60 := rfl
+
+/-! ## Problem 47: Map projection distortion
+
+No flat map of the round Earth can preserve both angles and
+areas: every projection distorts something. The Mercator
+projection preserves angles, so shapes and compass bearings
+are right, but it inflates areas, worse towards the poles:
+its scale factor is 1 at the equator, about 1.15 at 30
+degrees, 2 at 60 degrees, and about 5.76 at 80 degrees,
+recorded here in percent. An equal area projection keeps
+areas right and distorts angles instead. -/
+
+inductive MapProjection where
+  | mercator | equirectangular | equalArea
+  deriving DecidableEq, Repr
+
+/-- True when the projection preserves angles (conformal):
+Mercator only, among the projections named here. -/
+def preservesAngles : MapProjection -> Bool
+  | .mercator => true
+  | .equirectangular => false
+  | .equalArea => false
+
+/-- True when the projection preserves areas: the equal
+area projection only, among the projections named here. -/
+def preservesAreas : MapProjection -> Bool
+  | .mercator => false
+  | .equirectangular => false
+  | .equalArea => true
+
+/-- The Mercator scale factor at a latitude, in percent:
+100 at the equator, 115 up to 30 degrees, 200 up to 60
+degrees, and 576 beyond that towards the poles. -/
+def mercatorScalePercent (latitudeDeg : Nat) : Nat :=
+  if latitudeDeg = 0 then 100
+  else if latitudeDeg ≤ 30 then 115
+  else if latitudeDeg ≤ 60 then 200
+  else 576
+
+/-- All three projections named here. -/
+def mapProjections : List MapProjection :=
+  [.mercator, .equirectangular, .equalArea]
+
+theorem map_projection_count : mapProjections.length = 3 := rfl
+
+theorem mercator_preserves_angles :
+    preservesAngles .mercator = true ∧
+    preservesAreas .mercator = false := by
+  decide
+
+theorem equal_area_preserves_areas :
+    preservesAreas .equalArea = true ∧
+    preservesAngles .equalArea = false := by
+  decide
+
+/-- The general rule behind projection distortion: no
+projection named here preserves both angles and areas. -/
+theorem no_projection_preserves_both (p : MapProjection) :
+    (preservesAngles p && preservesAreas p) = false := by
+  cases p <;> rfl
+
+/-- The Mercator scale at the named latitudes: 100 at the
+equator, 115 at 30 degrees, 200 at 60 degrees, and 576 at
+80 degrees. -/
+theorem mercator_scale_examples :
+    mercatorScalePercent 0 = 100 ∧
+    mercatorScalePercent 30 = 115 ∧
+    mercatorScalePercent 60 = 200 ∧
+    mercatorScalePercent 80 = 576 := by
+  decide
+
+/-- The Mercator scale grows strictly with latitude across
+the named latitudes: polar areas are inflated the most. -/
+theorem mercator_scale_chain :
+    mercatorScalePercent 0 < mercatorScalePercent 30 ∧
+    mercatorScalePercent 30 < mercatorScalePercent 60 ∧
+    mercatorScalePercent 60 < mercatorScalePercent 80 := by
+  decide
+
+/-- At 60 degrees the Mercator scale is exactly twice its
+equator value. -/
+theorem mercator_scale_sixty_double :
+    mercatorScalePercent 60 = 2 * mercatorScalePercent 0 := by
+  decide
+
+/-! ## Problem 48: Contour line elevation rule
+
+On a topographic map, a contour line joins points of equal
+elevation. Successive lines differ by one fixed contour
+interval, so the elevation of the `n`-th line from a base
+line is the base elevation plus `n` times the interval.
+A point that lies between two successive lines has an
+elevation strictly between the elevations of those two
+lines, and the number of lines crossed by a climb is the
+rise divided by the interval. Elevations are in metres. -/
+
+/-- Elevation of contour line number `index`, in metres:
+the base line elevation plus `index` times the contour
+interval. -/
+def contourElevationM (baseM intervalM index : Nat) : Nat :=
+  baseM + index * intervalM
+
+/-- The number of contour lines crossed by a climb of
+`riseM` metres at the given contour interval. -/
+def contourLinesCrossed (riseM intervalM : Nat) : Nat :=
+  riseM / intervalM
+
+/-- Line zero is the base line itself: its elevation is
+the base elevation, at any interval. -/
+theorem contour_elevation_at_base (b i : Nat) :
+    contourElevationM b i 0 = b := by
+  unfold contourElevationM
+  omega
+
+/-- With base 100 metres and interval 20 metres, line 3
+sits at 160 metres and line 5 at 200 metres. -/
+theorem contour_elevation_examples :
+    contourElevationM 100 20 3 = 160 ∧
+    contourElevationM 100 20 5 = 200 := by
+  decide
+
+/-- Each successive contour line is exactly one interval
+higher than the line before it. -/
+theorem contour_elevation_step (b i n : Nat) :
+    contourElevationM b i (n + 1) = contourElevationM b i n + i := by
+  unfold contourElevationM
+  rw [Nat.add_mul, Nat.one_mul]
+  omega
+
+/-- Successive lines bracket any point between them: line
+`n + 1` is strictly higher than line `n` whenever the
+interval is positive, so a point between the lines has an
+elevation strictly between the two line elevations. -/
+theorem contour_lines_rise (b i n : Nat) (hi : 0 < i) :
+    contourElevationM b i n < contourElevationM b i (n + 1) := by
+  rw [contour_elevation_step]
+  omega
+
+/-- Contour elevations never fall as the line number
+rises. -/
+theorem contour_elevation_mono (b i n₁ n₂ : Nat) (h : n₁ ≤ n₂) :
+    contourElevationM b i n₁ ≤ contourElevationM b i n₂ := by
+  unfold contourElevationM
+  exact Nat.add_le_add_left (Nat.mul_le_mul_right i h) b
+
+/-- A climb of 100 metres at a 20 metre interval crosses
+exactly 5 contour lines. -/
+theorem contour_lines_crossed_example :
+    contourLinesCrossed 100 20 = 5 := rfl
+
+/-- In general, a climb that is `k` times the interval
+crosses exactly `k` lines, whenever the interval is
+positive. -/
+theorem contour_lines_crossed_of_multiple (k i : Nat) (hi : 0 < i) :
+    contourLinesCrossed (k * i) i = k := by
+  unfold contourLinesCrossed
+  exact Nat.mul_div_cancel k hi
+
+/-! ## Problem 49: Planetary crust types
+
+Planets carry different kinds of crust. Oceanic crust is
+thin, dense basalt, about 7 kilometres thick with density
+3.0 grams per cubic centimetre. Continental crust is thick
+granite rich rock, about 35 kilometres thick and less
+dense, about 2.7. The Moon's primary crust, formed as its
+magma ocean froze, is anorthosite, about 43 kilometres
+thick on average with density about 2.9. Densities are
+recorded in tenths of a gram per cubic centimetre. -/
+
+inductive CrustType where
+  | oceanic | continental | primary
+  deriving DecidableEq, Repr
+
+inductive CrustRock where
+  | basalt | granite | anorthosite
+  deriving DecidableEq, Repr
+
+/-- Typical thickness of each crust type, in kilometres. -/
+def crustTypeThicknessKm : CrustType -> Nat
+  | .oceanic => 7
+  | .continental => 35
+  | .primary => 43
+
+/-- Density of each crust type, in tenths of a gram per
+cubic centimetre. -/
+def crustTypeDensityTenth : CrustType -> Nat
+  | .oceanic => 30
+  | .continental => 27
+  | .primary => 29
+
+/-- The rock each crust type is made of. -/
+def crustTypeRock : CrustType -> CrustRock
+  | .oceanic => .basalt
+  | .continental => .granite
+  | .primary => .anorthosite
+
+/-- All three crust types named here. -/
+def crustTypes : List CrustType :=
+  [.oceanic, .continental, .primary]
+
+theorem crust_type_count : crustTypes.length = 3 := rfl
+
+theorem oceanic_crust_rock : crustTypeRock .oceanic = .basalt := rfl
+
+theorem continental_crust_rock : crustTypeRock .continental = .granite := rfl
+
+theorem primary_crust_rock : crustTypeRock .primary = .anorthosite := rfl
+
+/-- The three crust types are made of three different
+rocks. -/
+theorem crust_rocks_distinct :
+    crustTypeRock .oceanic ≠ crustTypeRock .continental ∧
+    crustTypeRock .continental ≠ crustTypeRock .primary ∧
+    crustTypeRock .oceanic ≠ crustTypeRock .primary := by
+  decide
+
+/-- Thickness order: oceanic crust is thinnest, then
+continental crust, then the Moon's primary crust. -/
+theorem crust_thickness_type_chain :
+    crustTypeThicknessKm .oceanic < crustTypeThicknessKm .continental ∧
+    crustTypeThicknessKm .continental < crustTypeThicknessKm .primary := by
+  decide
+
+/-- Oceanic crust is both thinner and denser than
+continental crust: that is why ocean floors sit below
+continents in isostatic balance. -/
+theorem oceanic_thinner_and_denser :
+    crustTypeThicknessKm .oceanic < crustTypeThicknessKm .continental ∧
+    crustTypeDensityTenth .continental < crustTypeDensityTenth .oceanic := by
+  decide
+
+/-- Continental crust is the least dense of the three
+types, and oceanic crust the most dense. -/
+theorem crust_density_chain :
+    crustTypeDensityTenth .continental < crustTypeDensityTenth .primary ∧
+    crustTypeDensityTenth .primary < crustTypeDensityTenth .oceanic := by
+  decide
+
+/-- Every crust type named here is between 7 and 43
+kilometres thick and between 2.7 and 3.0 grams per cubic
+centimetre in density. -/
+theorem crust_type_bounds (c : CrustType) :
+    7 ≤ crustTypeThicknessKm c ∧ crustTypeThicknessKm c ≤ 43 ∧
+    27 ≤ crustTypeDensityTenth c ∧ crustTypeDensityTenth c ≤ 30 := by
+  cases c <;> decide
+
+/-! ## Problem 50: Impact crater scaling
+
+When an asteroid strikes a planet, the crater it digs is
+far wider than the impactor: in this simple scaling rule
+the final crater diameter is about 20 times the impactor
+diameter, and the crater depth is about a fifth of its
+diameter. So a 1 kilometre impactor makes a crater about
+20 kilometres wide and 4 kilometres deep, and the roughly
+10 kilometre impactor at Chicxulub made a crater about 200
+kilometres wide. Sizes are in kilometres. -/
+
+/-- Final crater diameter, in kilometres: about 20 times
+the impactor diameter. -/
+def craterDiameterKm (impactorKm : Nat) : Nat :=
+  20 * impactorKm
+
+/-- Crater depth, in kilometres: about a fifth of the
+crater diameter. -/
+def craterDepthKm (impactorKm : Nat) : Nat :=
+  craterDiameterKm impactorKm / 5
+
+/-- No impactor means no crater. -/
+theorem crater_at_zero : craterDiameterKm 0 = 0 := rfl
+
+/-- A 1 kilometre impactor makes a crater 20 kilometres
+wide. -/
+theorem crater_diameter_example : craterDiameterKm 1 = 20 := rfl
+
+/-- A 10 kilometre impactor, the Chicxulub scale, makes a
+crater 200 kilometres wide. -/
+theorem crater_diameter_chicxulub : craterDiameterKm 10 = 200 := rfl
+
+/-- The depth is always exactly 4 times the impactor
+diameter: a fifth of the diameter of 20 times the
+impactor. -/
+theorem crater_depth_formula (d : Nat) :
+    craterDepthKm d = 4 * d := by
+  unfold craterDepthKm craterDiameterKm
+  omega
+
+/-- The Chicxulub scale crater is 40 kilometres deep in
+this scaling rule. -/
+theorem crater_depth_chicxulub : craterDepthKm 10 = 40 := by
+  rw [crater_depth_formula]
+
+/-- A bigger impactor never makes a smaller crater: crater
+diameter never falls as impactor size rises. -/
+theorem crater_diameter_mono (d₁ d₂ : Nat) (h : d₁ ≤ d₂) :
+    craterDiameterKm d₁ ≤ craterDiameterKm d₂ := by
+  unfold craterDiameterKm
+  exact Nat.mul_le_mul_left 20 h
+
+/-- Doubling the impactor doubles the crater diameter. -/
+theorem crater_diameter_double (d : Nat) :
+    craterDiameterKm (2 * d) = 2 * craterDiameterKm d := by
+  unfold craterDiameterKm
+  omega
+
+/-- The crater is always far wider than deep: its diameter
+is exactly 5 times its depth. -/
+theorem crater_diameter_five_times_depth (d : Nat) :
+    craterDiameterKm d = 5 * craterDepthKm d := by
+  rw [crater_depth_formula]
+  unfold craterDiameterKm
+  omega
 
 end EarthScience.Core
