@@ -9,6 +9,10 @@ Lean core only. Every proof is complete.
 23. Weathering reaction of limestone
 24. Soil horizon order
 25. River discharge from area and speed
+26. Flood recurrence interval
+27. Delta formation order
+28. Groundwater flow direction, Darcy law
+29. Erosion rate from slope
 -/
 
 namespace EarthScience.Core
@@ -1774,5 +1778,239 @@ theorem discharge_mono_area (a₁ a₂ v : Nat) (h : a₁ ≤ a₂) :
     riverDischarge a₁ v ≤ riverDischarge a₂ v := by
   unfold riverDischarge
   exact Nat.mul_le_mul_right v h
+
+/-! ## Problem 26: Flood recurrence interval
+
+The recurrence interval of a flood is fixed by its rank in
+the record: for a record of `n` years, the flood of rank `m`
+(the m-th largest) has recurrence interval T = (n + 1) / m
+years. A 100 year flood is the largest expected in a 99 year
+record ranked first. Its annual chance is 100 / T percent:
+a 100 year flood has a 1 percent chance in any one year, and
+rarer floods (longer intervals) have smaller annual chances. -/
+
+/-- Recurrence interval in years: (record years + 1) divided
+by the flood rank. -/
+def floodRecurrenceInterval (recordYears rank : Nat) : Nat :=
+  (recordYears + 1) / rank
+
+/-- Annual exceedance chance, as a whole percent: 100 divided
+by the recurrence interval in years. -/
+def floodAnnualPercent (intervalYears : Nat) : Nat :=
+  100 / intervalYears
+
+/-- The largest flood in a 99 year record has a 100 year
+recurrence interval. -/
+theorem flood_recurrence_example : floodRecurrenceInterval 99 1 = 100 := rfl
+
+/-- The second largest flood in a 99 year record has a 50
+year interval, and the fifth largest a 20 year interval:
+higher rank (smaller flood) means a shorter interval. -/
+theorem flood_recurrence_ranks :
+    floodRecurrenceInterval 99 2 = 50 ∧
+    floodRecurrenceInterval 99 5 = 20 ∧
+    floodRecurrenceInterval 99 10 = 10 := by
+  decide
+
+/-- A 100 year flood has a 1 percent annual chance, a 10 year
+flood a 10 percent chance. -/
+theorem flood_annual_percent_examples :
+    floodAnnualPercent 100 = 1 ∧
+    floodAnnualPercent 10 = 10 ∧
+    floodAnnualPercent 50 = 2 := by
+  decide
+
+/-- Rarer floods have smaller annual chances: the annual
+percent falls as the interval grows, for the intervals
+checked here. -/
+theorem flood_annual_percent_chain :
+    floodAnnualPercent 100 < floodAnnualPercent 50 ∧
+    floodAnnualPercent 50 < floodAnnualPercent 10 := by
+  decide
+
+/-- A longer record at the same rank never gives a shorter
+recurrence interval. -/
+theorem flood_recurrence_mono_record (n₁ n₂ m : Nat) (h : n₁ ≤ n₂) :
+    floodRecurrenceInterval n₁ m ≤ floodRecurrenceInterval n₂ m := by
+  unfold floodRecurrenceInterval
+  exact Nat.div_le_div_right (Nat.add_le_add_right h 1)
+
+/-- A flood whose record length plus one is exactly `t`
+times its rank has recurrence interval exactly `t` years:
+here the record is `t * m - 1` years for rank `m`. -/
+theorem flood_recurrence_exact (t m : Nat) (ht : 0 < t) (hm : 0 < m) :
+    floodRecurrenceInterval (t * m - 1) m = t := by
+  unfold floodRecurrenceInterval
+  have hpos : 0 < t * m := Nat.mul_pos ht hm
+  rw [Nat.sub_add_cancel hpos]
+  exact Nat.mul_div_cancel t hm
+
+/-! ## Problem 27: Delta formation order
+
+A delta builds in a fixed order. First the river carries
+sediment downstream. Where the river meets standing water
+its speed drops and the sediment is deposited at the mouth.
+The deposited sediment splits the flow into distributary
+channels. Finally the deposits build the delta plain
+outwards into the basin, progradation. Each stage comes
+strictly after the one before it. -/
+
+inductive DeltaStage where
+  | sedimentTransport | mouthDeposition | distributarySplit | deltaProgradation
+  deriving DecidableEq, Repr
+
+/-- Formation order rank: sediment transport 0 (first) to
+delta progradation 3 (last). -/
+def deltaRank : DeltaStage -> Nat
+  | .sedimentTransport => 0
+  | .mouthDeposition => 1
+  | .distributarySplit => 2
+  | .deltaProgradation => 3
+
+/-- The four delta formation stages, in formation order. -/
+def deltaSequence : List DeltaStage :=
+  [.sedimentTransport, .mouthDeposition, .distributarySplit, .deltaProgradation]
+
+/-- True when the first stage forms strictly before the
+second: its rank is strictly lower. -/
+def formsBefore (a b : DeltaStage) : Bool :=
+  deltaRank a < deltaRank b
+
+theorem delta_stage_count : deltaSequence.length = 4 := rfl
+
+theorem delta_first_stage : deltaRank .sedimentTransport = 0 := rfl
+
+theorem delta_last_stage : deltaRank .deltaProgradation = 3 := rfl
+
+/-- The full delta formation order as one strict chain. -/
+theorem delta_order_chain :
+    deltaRank .sedimentTransport < deltaRank .mouthDeposition ∧
+    deltaRank .mouthDeposition < deltaRank .distributarySplit ∧
+    deltaRank .distributarySplit < deltaRank .deltaProgradation := by
+  decide
+
+/-- Every delta stage rank lies between 0 and 3. -/
+theorem delta_rank_bounds (s : DeltaStage) :
+    deltaRank s ≤ 3 := by
+  cases s <;> decide
+
+/-- Sediment is transported before it is deposited, and
+deposition comes before the plain builds outwards. -/
+theorem transport_before_deposition :
+    formsBefore .sedimentTransport .mouthDeposition = true ∧
+    formsBefore .mouthDeposition .deltaProgradation = true := by
+  decide
+
+/-- No stage forms before itself, and the last stage does
+not form before the first. -/
+theorem no_stage_before_itself (s : DeltaStage) : formsBefore s s = false := by
+  cases s <;> rfl
+
+theorem progradation_not_before_transport :
+    formsBefore .deltaProgradation .sedimentTransport = false := rfl
+
+/-! ## Problem 28: Groundwater flow direction, Darcy law
+
+Groundwater flows from high hydraulic head to low hydraulic
+head. Darcy's law gives the specific discharge: q = K times
+the head drop divided by the flow distance, where K is the
+hydraulic conductivity. The total flow through a cross
+section is the specific discharge times the area. No head
+drop means no flow, and higher conductivity at the same
+gradient never gives less flow. -/
+
+/-- Specific discharge by Darcy's law: conductivity times
+head drop divided by flow distance. -/
+def darcyFlux (conductivity headDrop distance : Nat) : Nat :=
+  conductivity * headDrop / distance
+
+/-- Total groundwater flow: specific discharge times the
+cross section area. -/
+def darcyFlow (conductivity headDrop distance area : Nat) : Nat :=
+  darcyFlux conductivity headDrop distance * area
+
+/-- True when groundwater flows from the first point to the
+second: the head at the first is strictly higher. -/
+def groundwaterFlowsTo (headFrom headTo : Nat) : Bool :=
+  headTo < headFrom
+
+/-- With conductivity 10, a head drop of 6 over a distance
+of 3 gives a specific discharge of 20. -/
+theorem darcy_flux_example : darcyFlux 10 6 3 = 20 := rfl
+
+theorem darcy_flux_example_two : darcyFlux 5 4 2 = 10 := rfl
+
+/-- No head drop means no flow, at any conductivity and
+distance. -/
+theorem darcy_flux_zero_drop (k d : Nat) : darcyFlux k 0 d = 0 := by
+  unfold darcyFlux
+  simp
+
+/-- Total flow example: specific discharge 20 through an
+area of 4 gives a total flow of 80. -/
+theorem darcy_flow_example : darcyFlow 10 6 3 4 = 80 := rfl
+
+/-- Higher conductivity at the same head drop and distance
+never gives a smaller specific discharge. -/
+theorem darcy_flux_mono_conductivity (k₁ k₂ h d : Nat) (hk : k₁ ≤ k₂) :
+    darcyFlux k₁ h d ≤ darcyFlux k₂ h d := by
+  unfold darcyFlux
+  exact Nat.div_le_div_right (Nat.mul_le_mul_right h hk)
+
+/-- Groundwater flows from a head of 50 to a head of 30, and
+not the other way round. -/
+theorem groundwater_direction :
+    groundwaterFlowsTo 50 30 = true ∧
+    groundwaterFlowsTo 30 50 = false := by
+  decide
+
+/-- Equal heads give no flow in either direction. -/
+theorem groundwater_no_flow_equal_heads (h : Nat) :
+    groundwaterFlowsTo h h = false := by
+  unfold groundwaterFlowsTo
+  exact decide_eq_false (Nat.lt_irrefl h)
+
+/-! ## Problem 29: Erosion rate from slope
+
+Erosion speeds up on steeper slopes: in this simple model
+the erosion rate, in millimetres per year, is twice the
+slope in percent. Flat ground does not erode, doubling the
+slope doubles the erosion rate, and a steeper slope never
+erodes more slowly than a gentler one. -/
+
+/-- Erosion rate in millimetres per year: twice the slope
+in percent. -/
+def erosionRateMmPerYear (slopePercent : Nat) : Nat :=
+  2 * slopePercent
+
+/-- Flat ground has zero erosion. -/
+theorem erosion_zero_slope : erosionRateMmPerYear 0 = 0 := rfl
+
+/-- A 10 percent slope erodes at 20 millimetres per year,
+and a 25 percent slope at 50 millimetres per year. -/
+theorem erosion_examples :
+    erosionRateMmPerYear 10 = 20 ∧
+    erosionRateMmPerYear 25 = 50 := by
+  decide
+
+/-- Erosion rises strictly with slope for the slopes
+checked here: 5, 10 and 20 percent. -/
+theorem erosion_rate_chain :
+    erosionRateMmPerYear 5 < erosionRateMmPerYear 10 ∧
+    erosionRateMmPerYear 10 < erosionRateMmPerYear 20 := by
+  decide
+
+/-- Doubling the slope doubles the erosion rate. -/
+theorem erosion_double_slope (s : Nat) :
+    erosionRateMmPerYear (2 * s) = 2 * erosionRateMmPerYear s := by
+  unfold erosionRateMmPerYear
+  omega
+
+/-- A steeper slope never erodes more slowly. -/
+theorem erosion_mono (s₁ s₂ : Nat) (h : s₁ ≤ s₂) :
+    erosionRateMmPerYear s₁ ≤ erosionRateMmPerYear s₂ := by
+  unfold erosionRateMmPerYear
+  exact Nat.mul_le_mul_left 2 h
+
 
 end EarthScience.Core

@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-earth-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 25. Other Lean work covers 0. Neither covers (the gap) 25. Total 50.
+Counts: Science in Lean covers 29. Other Lean work covers 0. Neither covers (the gap) 21. Total 50.
 
 ## Minerals and rocks (7)
 
@@ -49,10 +49,10 @@ Counts: Science in Lean covers 25. Other Lean work covers 0. Neither covers (the
 | 23 | Weathering reaction of limestone | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, weatheringCaLeft, weatheringCLeft, weatheringOLeft, weatheringChargeRight, weathering_atoms_balanced, weathering_charge_balanced, weathering_doubled_balanced |
 | 24 | Soil horizon order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, SoilHorizon, horizonRank, soilHorizons, horizonBelow, soil_horizon_count, horizon_order_chain, horizon_rank_bounds |
 | 25 | River discharge from area and speed | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, riverDischarge, discharge_example, discharge_zero_area, discharge_zero_speed, discharge_comm, discharge_double_area, discharge_double_speed, discharge_mono_area |
-| 26 | Flood recurrence interval | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 27 | Delta formation order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 28 | Groundwater flow direction, Darcy law | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 29 | Erosion rate from slope | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 26 | Flood recurrence interval | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, floodRecurrenceInterval, floodAnnualPercent, flood_recurrence_example, flood_recurrence_ranks, flood_annual_percent_chain, flood_recurrence_exact |
+| 27 | Delta formation order | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, DeltaStage, deltaRank, deltaSequence, delta_order_chain, delta_rank_bounds, transport_before_deposition |
+| 28 | Groundwater flow direction, Darcy law | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, darcyFlux, darcyFlow, groundwaterFlowsTo, darcy_flux_example, darcy_flow_example, darcy_flux_mono_conductivity, groundwater_direction |
+| 29 | Erosion rate from slope | Science in Lean covers | richardsondx/lean-earth-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, erosionRateMmPerYear, erosion_examples, erosion_rate_chain, erosion_double_slope, erosion_mono |
 
 ## Oceans and atmosphere basics (7)
 
